@@ -1,0 +1,9 @@
+data/
+.env
+*.sqlite*
+node_modules/
+android/.gradle/
+android/local.properties
+android/app/build/
+*.jks
+*.keystore
