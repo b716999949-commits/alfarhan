@@ -10,12 +10,12 @@ WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends python3 python3-venv libgomp1 ca-certificates && rm -rf /var/lib/apt/lists/*
 COPY ultra-requirements.txt ./
 RUN python3 -m venv /opt/ultra && /opt/ultra/bin/pip install --no-cache-dir -r ultra-requirements.txt
-COPY package.json server.mjs catalog.mjs products.json integrate-catalog.mjs upgrade-v12.mjs upgrade-v16.mjs upgrade-ultra.mjs upgrade-commerce.mjs ultra_service.py ultra-start.sh ./
+COPY package.json server.mjs catalog.mjs products.json integrate-catalog.mjs upgrade-v12.mjs upgrade-v16.mjs upgrade-ultra.mjs upgrade-commerce.mjs upgrade-quick.mjs ultra_service.py ultra-start.sh ./
 COPY index.html admin.html account.html manifest.webmanifest sw.js icon.svg icon-192.png icon-512.png common.js app.css motion.css offline.html ./public/
 COPY AF-*.webp ./public/catalog-images/
 COPY --from=frontend /build/ultra.js ./public/ultra.js
 COPY --from=frontend /build/node_modules/ws ./node_modules/ws
-RUN node integrate-catalog.mjs && node upgrade-v12.mjs && node upgrade-v16.mjs && node upgrade-ultra.mjs && node upgrade-commerce.mjs && node --check server.mjs
+RUN node integrate-catalog.mjs && node upgrade-v12.mjs && node upgrade-v16.mjs && node upgrade-ultra.mjs && node upgrade-commerce.mjs && node upgrade-quick.mjs && node --check server.mjs
 ENV NODE_ENV=production DATA_DIR=/data PORT=3000 PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
 EXPOSE 3000
 CMD ["sh","ultra-start.sh"]
