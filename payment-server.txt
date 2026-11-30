@@ -16,3 +16,24 @@ function payReport(period){let date=new Date().toLocaleDateString('sv-SE',{timeZ
 async function payGateway(id){let secret=process.env.MOYASAR_SECRET_KEY;if(!secret?.startsWith('sk_live_'))fail(409,'حساب ميسر غير مفعّل');if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id))fail(400,'معرف فاتورة غير صحيح');let resp;try{resp=await fetch('https://api.moyasar.com/v1/invoices/'+id,{headers:{Authorization:'Basic '+Buffer.from(secret+':').toString('base64')},redirect:'error',signal:AbortSignal.timeout(10000)})}catch{fail(502,'تعذر الاتصال بميسر')}if(!resp.ok)fail(502,'تعذر التحقق من الفاتورة لدى ميسر');return resp.json()}
 function payGatewayCheck(v,o,id){if(v.id!==id||v.currency!=='SAR'||v.amount!==o.total||!String(v.description||'').includes(o.id))fail(409,'يجب مطابقة رقم الطلب والمبلغ والعملة في فاتورة ميسر');let u;try{u=new URL(v.url)}catch{fail(409,'رابط فاتورة غير صالح')}if(u.protocol!=='https:'||u.hostname!=='checkout.moyasar.com'||u.username||u.password||u.port)fail(409,'رابط دفع غير معتمد');return u.href}
 function payPDF(o,res){let r=payRow(o.id),items=JSON.parse(o.items),subtotal=items.reduce((a,x)=>a+Math.round(x.price*100)*x.qty,0),payload={id:o.id,created:o.created,customer:o.customer,items,total:o.total/100,fee:(o.total-subtotal)/100,subtotal:subtotal/100,state:payStates[r.state]||r.state,method:payMethods[r.method]||'غير محدد',paidAt:r.paid_at,orderStatus:o.status};let out=paymentSpawn(process.env.PAYMENT_PYTHON|| (fs.existsSync('/opt/ultra/bin/python')?'/opt/ultra/bin/python':'python3'),['payment_invoice.py'],{input:JSON.stringify(payload),maxBuffer:20*1024*1024,timeout:15000});if(out.status!==0||!out.stdout?.subarray(0,4).equals(Buffer.from('%PDF')))fail(500,'تعذر إصدار المستند');res.writeHead(200,{'Content-Type':'application/pdf','Cache-Control':'no-store','Content-Disposition':'attachment; filename="Alfarhan-'+o.id+'.pdf"'});res.end(out.stdout)}
+
+
+// V21_BANK_ADMIN: additive private customer notes and operations center.
+db.exec("CREATE TABLE IF NOT EXISTS v21_customer_notes(customer_key TEXT PRIMARY KEY,tag TEXT NOT NULL DEFAULT '',note TEXT NOT NULL DEFAULT '',updated TEXT NOT NULL)");
+function v21Phone(v){let s=String(v||'').replace(/[^0-9]/g,'');if(/^00966/.test(s))s=s.slice(2);if(/^05[0-9]{8}$/.test(s))s='966'+s.slice(1);return s;}
+function v21Customers(){
+ const rows=new Map(), users=all("SELECT id,name,email FROM users WHERE role='customer'");
+ for(const u of users)rows.set('u:'+u.id,{key:'u:'+u.id,name:u.name,email:u.email,phone:'',kind:'registered',orders:0,pending:0,paid:0,last:'',tag:'',note:''});
+ function findRow(o){let phone=v21Phone(o.phone),key=rows.has('u:'+o.user_id)?'u:'+o.user_id:'g:'+(phone||o.id);if(!rows.has(key))rows.set(key,{key,name:o.customer,email:'',phone:o.phone,kind:'guest',orders:0,pending:0,paid:0,last:'',tag:'',note:''});return rows.get(key);}
+ function touch(r,o){if(String(o.created)>r.last){r.last=o.created;r.phone=o.phone||r.phone;if(r.kind==='guest')r.name=o.customer||r.name;}}
+ for(const o of all("SELECT o.id,o.user_id,o.customer,o.phone,o.created,o.status,o.total,p.state AS pay_state FROM orders o LEFT JOIN pay20 p ON p.order_id=o.id")){const r=findRow(o);r.orders++;if(!['completed','cancelled'].includes(o.status))r.pending++;if(o.pay_state==='paid')r.paid+=o.total;touch(r,o)}
+ for(const o of all("SELECT id,user_id,customer,phone,created,status FROM quick_v19 WHERE order_id IS NULL AND status IN ('pending','quoted')")){const r=findRow(o);r.pending++;touch(r,o)}
+ for(const n of all('SELECT customer_key,tag,note FROM v21_customer_notes')){const r=rows.get(n.customer_key);if(r){r.tag=n.tag;r.note=n.note}}
+ return [...rows.values()].sort((a,b)=>b.last.localeCompare(a.last)||a.name.localeCompare(b.name)).map(r=>({...r,paid:r.paid/100}));
+}
+function v21Overview(){
+ const count=sql=>Number(q(sql).n),a=paySettings();
+ const quick=count("SELECT count(*) n FROM quick_v19 WHERE order_id IS NULL AND status='pending'"),review=count("SELECT count(*) n FROM pay20 p JOIN orders o ON o.id=p.order_id WHERE p.state='review' AND o.status<>'cancelled'"),pending=count("SELECT count(*) n FROM orders WHERE status='pending'"),low=count("SELECT count(*) n FROM products WHERE sample=0 AND qty<=5"),registered=count("SELECT count(*) n FROM users WHERE role='customer'");
+ const alerts=[...all("SELECT id,created AS at FROM quick_v19 WHERE order_id IS NULL AND status='pending' ORDER BY created DESC LIMIT 15").map(x=>({...x,kind:'quick'})),...all("SELECT p.order_id AS id,p.updated AS at FROM pay20 p JOIN orders o ON o.id=p.order_id WHERE p.state='review' AND o.status<>'cancelled' ORDER BY p.updated DESC LIMIT 15").map(x=>({...x,kind:'receipt'})),...all("SELECT id,created AS at FROM orders WHERE status='pending' ORDER BY created DESC LIMIT 15").map(x=>({...x,kind:'order'}))].sort((a,b)=>b.at.localeCompare(a.at)).slice(0,30);
+ return {quick,review,pending,low,registered,bank:!!a.bank,alerts};
+}
