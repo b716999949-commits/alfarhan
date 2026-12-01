@@ -1,0 +1,50 @@
+name: Verify V40 Docker and isolated API
+on:
+  push:
+    branches: [v40-test]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build-and-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify Docker build
+        run: docker build --progress=plain -t alfarhan-v40-test .
+      - name: Verify isolated startup and authenticated APIs
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Never attach the production volume or use production credentials.
+          password="TestOnly-$(openssl rand -hex 20)"
+          echo "::add-mask::$password"
+          docker run -d --name af-v40-smoke -p 127.0.0.1:18080:3000 \
+            -e ADMIN_EMAIL=v40-test@example.invalid -e "ADMIN_PASSWORD=$password" \
+            -e DATA_DIR=/tmp/v40-test-data alfarhan-v40-test
+          trap 'docker rm -f af-v40-smoke >/dev/null 2>&1 || true' EXIT
+          base=http://127.0.0.1:18080
+          for i in $(seq 1 60); do
+            if curl -fsS "$base/api/healthz" >/tmp/v40-health.json; then break; fi
+            sleep 2
+          done
+          curl -fsS "$base/api/healthz" | jq -e '.ok == true'
+          curl -fsS "$base/admin" > /tmp/v40-admin.html
+          grep -q 'v40-admin-style' /tmp/v40-admin.html
+          for endpoint in v38/queue v39/summary v30/overview; do
+            code=$(curl -sS -o /dev/null -w '%{http_code}' "$base/api/admin/$endpoint")
+            test "$code" = 401 || test "$code" = 403
+          done
+          payload=$(jq -nc --arg pw "$password" '{email:"v40-test@example.invalid",password:$pw}')
+          curl -fsS -D /tmp/v40-headers -H 'Content-Type: application/json' \
+            -d "$payload" "$base/api/admin/v22/login" | jq -e '.role == "admin"'
+          cookie=$(grep -i '^set-cookie: farhan_admin=' /tmp/v40-headers | head -1 | cut -d' ' -f2 | cut -d';' -f1)
+          test -n "$cookie"
+          echo "::add-mask::$cookie"
+          curl -fsS -H "Cookie: $cookie" "$base/api/admin/v38/queue" | jq -e '(.quick|type=="array") and (.active|type=="array")'
+          curl -fsS -H "Cookie: $cookie" "$base/api/admin/v39/summary" | jq -e '(.counts|type=="object") and (.recent|type=="array")'
+          curl -fsS -H "Cookie: $cookie" "$base/api/admin/v30/overview" | jq -e '(.totals|type=="object") and (.days|type=="array")'
+      - name: Container logs on failure
+        if: failure()
+        run: docker logs af-v40-smoke || true
