@@ -1,0 +1,35 @@
+name: V41 regression
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build-and-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build complete production image
+        run: docker build -t farhan-v41-test .
+      - name: Start isolated test instance
+        run: |
+          docker run -d --name farhan-test -p 127.0.0.1:18080:3000 -e NODE_ENV=test -e DATA_DIR=/tmp/farhan-v41-test -e ADMIN_EMAIL=test-admin@example.invalid -e ADMIN_PASSWORD=test-only-password-123 farhan-v41-test
+          for i in $(seq 1 90); do
+            if curl -fsS http://127.0.0.1:18080/api/products >/tmp/products.json; then exit 0; fi
+            sleep 2
+          done
+          docker logs farhan-test
+          exit 1
+      - name: Verify V41 admin and private API
+        run: |
+          curl -fsS http://127.0.0.1:18080/admin >/tmp/admin.html
+          grep -q 'v41-admin-style' /tmp/admin.html
+          grep -q 'function v41Mount' /tmp/admin.html
+          code=$(curl -sS -o /tmp/unauthorized.json -w '%{http_code}' http://127.0.0.1:18080/api/admin/orders)
+          test "$code" = 401
+          python3 -c 'import json; assert isinstance(json.load(open("/tmp/products.json")), list)'
+      - name: Collect logs
+        if: always()
+        run: docker logs farhan-test || true
