@@ -30,6 +30,34 @@ jobs:
           code=$(curl -sS -o /tmp/unauthorized.json -w '%{http_code}' http://127.0.0.1:18080/api/admin/orders)
           test "$code" = 401
           python3 -c 'import json; assert isinstance(json.load(open("/tmp/products.json")), list)'
+      - name: Verify actual admin authorization and order reads
+        run: |
+          python3 - <<'PY'
+          import json, urllib.request, urllib.error, http.cookiejar
+          origin='http://127.0.0.1:18080'
+          def client():
+              return urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+          def call(opener, path, data=None):
+              headers={'Origin':origin,'Sec-Fetch-Site':'same-origin'}
+              if data is not None: headers['Content-Type']='application/json'
+              req=urllib.request.Request(origin+'/api/'+path, data=None if data is None else json.dumps(data).encode(), headers=headers)
+              try:
+                  with opener.open(req,timeout=15) as r: return r.status,json.load(r)
+              except urllib.error.HTTPError as e: return e.code,None
+          admin=client()
+          guest=client()
+          assert call(guest,'admin/v39/summary')[0]==401
+          assert call(admin,'admin/v22/login',{'email':'test-admin@example.invalid','password':'test-only-password-123'})[0]==200
+          code,summary=call(admin,'admin/v39/summary')
+          assert code==200 and 'counts' in summary
+          code,queue=call(admin,'admin/v38/queue')
+          assert code==200 and set(queue)>={'quick','active','recent'}
+          assert call(admin,'admin/v22/report?period=day')[0]==200
+          assert call(guest,'register',{'email':'customer-v41@example.invalid','name':'Test Customer','password':'test-customer-123'})[0]==201
+          assert call(guest,'admin/v39/summary')[0]==403
+          assert call(guest,'admin/v38/queue')[0]==403
+          print('PASS: admin authorization, dashboard, order queue, report, customer access denial')
+          PY
       - name: Collect logs
         if: always()
         run: docker logs farhan-test || true
