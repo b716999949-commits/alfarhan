@@ -58,6 +58,41 @@ jobs:
           assert call(guest,'admin/v38/queue')[0]==403
           print('PASS: admin authorization, dashboard, order queue, report, customer access denial')
           PY
+      - name: Install Chromium test runner
+        run: |
+          python3 -m pip install playwright==1.51.0
+          python3 -m playwright install --with-deps chromium
+      - name: Verify desktop and mobile admin navigation
+        run: |
+          python3 - <<'PY'
+          from playwright.sync_api import sync_playwright, expect
+          with sync_playwright() as p:
+              browser=p.chromium.launch()
+              for width,height in [(360,800),(1440,900)]:
+                  context=browser.new_context(viewport={'width':width,'height':height})
+                  page=context.new_page()
+                  errors=[]
+                  page.on('pageerror',lambda error:errors.append(str(error)))
+                  page.goto('http://127.0.0.1:18080/admin')
+                  status=page.evaluate("""async () => (await fetch('/api/admin/v22/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:'test-admin@example.invalid',password:'test-only-password-123'})})).status""")
+                  assert status==200
+                  page.reload()
+                  expect(page.locator('body')).to_have_class(__import__('re').compile(r'v40owner'),timeout=20000)
+                  if width<1050:
+                      expect(page.locator('.v41bottom')).to_be_visible()
+                      page.locator('.v41bottom [data-v41key=products]').click()
+                      expect(page.locator('body')).to_have_attribute('data-v40page','products')
+                      page.locator('.v41bottom [data-v41key=orders]').click()
+                  else:
+                      expect(page.locator('.v41bottom')).to_be_hidden()
+                      page.locator('[data-v40key=orders]').click()
+                  expect(page.locator('body')).to_have_attribute('data-v40page','orders')
+                  expect(page.locator('#v38dialog')).to_be_visible(timeout=15000)
+                  assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'), 'Unexpected horizontal overflow'
+                  assert not errors, errors
+                  context.close()
+              browser.close()
+          PY
       - name: Collect logs
         if: always()
         run: docker logs farhan-test || true
