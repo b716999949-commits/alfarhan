@@ -1,0 +1,15 @@
+name: Verify V39 Docker build
+on:
+  push:
+    branches: [v39-test]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify Docker build (no production deployment)
+        run: docker build --progress=plain -t alfarhan-v39-test .
