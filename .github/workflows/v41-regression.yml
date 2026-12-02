@@ -55,8 +55,10 @@ jobs:
           assert code==200 and set(queue)>={'quick','active','recent'}
           assert call(admin,'admin/v22/report?period=day')[0]==200
           assert call(guest,'register',{'email':'customer-v41@example.invalid','name':'Test Customer','password':'test-customer-123'})[0]==201
-          assert call(guest,'admin/v39/summary')[0]==403
-          assert call(guest,'admin/v38/queue')[0]==403
+          assert call(guest,'admin/v39/summary')[0]==401, 'Customer session must not authorize admin API'
+          assert call(guest,'admin/v38/queue')[0]==401, 'Customer session must not authorize order queue'
+          assert call(guest,'admin/v22/login',{'email':'customer-v41@example.invalid','password':'test-customer-123'})[0]==401
+          assert call(guest,'admin/v22/report?period=day')[0]==401
           print('PASS: admin authorization, dashboard, order queue, report, customer access denial')
           PY
       - name: Install Chromium test runner
