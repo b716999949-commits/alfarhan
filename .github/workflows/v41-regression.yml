@@ -97,6 +97,8 @@ jobs:
                   assert status==200
                   page.reload()
                   expect(page.locator('body')).to_have_class(__import__('re').compile(r'v40owner'),timeout=20000)
+                  expect(page.get_by_role('button',name='مركز V22',exact=False,include_hidden=True)).to_have_count(0)
+                  expect(page.get_by_role('button',name='الإدارة الكاملة',exact=True,include_hidden=True)).to_have_count(0)
                   if width<1050:
                       expect(page.locator('.v41bottom')).to_be_visible()
                       page.locator('.v41bottom [data-v41key=products]').click()
