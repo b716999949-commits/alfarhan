@@ -82,6 +82,7 @@ jobs:
         run: |
           /tmp/farhan-browser/bin/python - <<'PY'
           from playwright.sync_api import sync_playwright, expect
+          import secrets
           with sync_playwright() as p:
               browser=p.chromium.launch()
               for width,height in [(320,720),(360,800),(768,1024),(1440,900)]:
@@ -97,11 +98,11 @@ jobs:
                   assert status==200
                   page.reload()
                   expect(page.locator('body')).to_have_class(__import__('re').compile(r'v40owner'),timeout=20000)
-                  expect(page.locator('body')).to_have_attribute('data-admin-edition','V60')
+                  expect(page.locator('body')).to_have_attribute('data-admin-edition','V61')
                   expect(page.locator('.v54trigger,.v54dialog')).to_have_count(0)
                   expect(page.locator('.v23shell')).to_have_count(1)
                   expect(page.locator('#v60boot')).to_be_hidden()
-                  expect(page.locator('#v38open')).to_be_hidden()
+                  expect(page.locator('#v38open,#v38dialog')).to_have_count(0)
                   expect(page.get_by_role('button',name='مركز V22',exact=False,include_hidden=True)).to_have_count(0)
                   expect(page.get_by_role('button',name='الإدارة الكاملة',exact=True,include_hidden=True)).to_have_count(0)
                   if width<1050:
@@ -127,16 +128,33 @@ jobs:
                   for mode in ['board','table','cards']:
                       page.locator('.v56orderhost [data-mode='+mode+']').click()
                       expect(page.locator('.v56orderhost [data-mode='+mode+']')).to_have_attribute('aria-pressed','true')
-                  page.locator('.v56orderhost [data-workflow]').click()
-                  expect(page.locator('#v38dialog')).to_be_visible(timeout=15000)
-                  expect(page.locator('body')).to_have_class(__import__('re').compile(r'v58unified'))
-                  expect(page.locator('body')).to_have_attribute('data-v58view','workflow')
-                  expect(page.locator('.v56orderhost')).to_be_hidden()
-                  expect(page.locator('#panel')).to_be_hidden()
-                  expect(page.locator('#v30overview')).to_be_hidden()
-                  page.locator('#v58returnOrders').click()
+                  # Real, isolated quote operation through the new V52 detail drawer.
+                  origin='http://127.0.0.1:18080'
+                  product=next(x for x in context.request.get(origin+'/api/products').json() if x['name']=='CI Product')
+                  token=secrets.token_hex(32)
+                  request=context.request.post(origin+'/api/quick/request',headers={'Origin':origin,'Sec-Fetch-Site':'same-origin'},data={'token':token,'name':'CI Drawer '+str(width),'phone':'0500000000','address':'CI only','items':[{'id':product['id'],'qty':1}]})
+                  assert request.status==201, request.text()
+                  rid=request.json()['id']
+                  page.locator('.v56orderhost [data-refresh]').click()
+                  page.locator('.v56orderhost button[data-detail="q:'+rid+'"]').click()
+                  expect(drawer.locator('.detail-grid')).to_be_visible()
+                  drawer.locator('[data-v57-run]').click()
+                  expect(drawer.locator('.v61actions')).to_have_attribute('data-order-id',rid)
+                  expect(drawer.locator('.v61actions .v38head')).to_contain_text('CI Drawer '+str(width),timeout=15000)
                   expect(page.locator('.v56orderhost')).to_be_visible()
+                  expect(page.locator('#v38dialog,#v38open')).to_have_count(0)
                   expect(page.locator('#v40workspace')).to_be_hidden()
+                  expect(page.locator('body')).to_have_attribute('data-v58view','orders')
+                  drawer.get_by_label('رسوم التوصيل').fill('5')
+                  page.once('dialog',lambda d:d.accept())
+                  drawer.get_by_role('button',name='إرسال السعر للزبون',exact=True).click()
+                  expect(drawer.locator('.v61actions .v38head')).to_contain_text('بانتظار موافقة الزبون')
+                  quote=page.evaluate("async (id)=>{const q=await (await fetch('/api/admin/v38/queue')).json();return q.quick.find(r=>r.id===id)}",rid)
+                  assert quote['status']=='quoted' and quote['fee']==5 and quote['total']==17.5, quote
+                  drawer.locator('[data-v57-close]').click()
+                  expect(drawer).to_be_hidden()
+                  expect(page.locator('.v56orderhost')).to_be_visible()
+                  expect(page.locator('#panel')).to_be_hidden()
                   page.locator('.v56orderhost [data-legacy]').click()
                   expect(page.locator('body')).to_have_attribute('data-v58view','legacy')
                   expect(page.locator('#panel [data-easy-page=orders]')).to_be_visible()
