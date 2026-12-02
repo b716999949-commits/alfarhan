@@ -19,7 +19,7 @@ c=once(c,"if(k==='alerts'||k==='settings'){v40CloseWork();","if(k==='alerts'||k=
 // Keep the existing guarded order execution, reveal it when requested from any real workflow entry point.
 c=once(c,"function v40OpenWork(id='',filterKey='all'){if(user.role!=='admin')return;","function v40OpenWork(id='',filterKey='all'){if(user.role!=='admin')return;if(v56Mounted)v56ShowWorkflow();");
 // V58: route old-order search/alerts to archive inside the same shell.
-c=once(c,"function v39OpenOrder(r){if(r.kind==='quick'||r.managed){v39OpenQuick(r.id);return}choose('orders');","function v39OpenOrder(r){if(r.kind==='quick'||r.managed){v39OpenQuick(r.id);return}if(v56Mounted)v40Go('legacy');else choose('orders');");
+// V40 already routes unmanaged orders through v40LegacyOnce; V58 preserves that archive path.
 // Keep one active navigation item even when two labels share a backend section.
 c=once(c,"function v40Select(k){v40Current=k;v41Sync(k);","function v40Select(k){v40Current=k;v41Sync(k==='legacy'?'orders':k);");
 c=once(c,"v40Menu(false);if(v40Account)v40Account.open=false;}","if(v56Mounted)v58SelectNav(k);v40Menu(false);if(v40Account)v40Account.open=false;}");
