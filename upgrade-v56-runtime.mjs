@@ -13,8 +13,9 @@ if(matches.length!==1)throw Error('V56 missing compiled V55');let c=matches[0][1
 const start=c.indexOf('function v39Render(){'),end=c.indexOf('\n}',start);if(start<0||end<0)throw Error('V56 renderer boundary');
 const constants='const v56Assets='+JSON.stringify(assets)+',v56Paths='+JSON.stringify(paths)+',v56ReferenceCss='+JSON.stringify(css[1])+',v56ShadowCss='+JSON.stringify(shadowCss)+';\n';
 c=c.slice(0,start)+constants+ui+'\nfunction v39Render(){v56Render()}'+c.slice(end+2);
-c=once(c,'v41Mount();v40Menu(false);','v41Mount();v56Mount();v40Menu(false);');
-c=once(c,'if(user.role===\'admin\'&&k===\'orders\'&&!legacy)v40OpenWork();','if(user.role===\'admin\'&&k===\'orders\'&&!legacy)v40OpenWork();if(v56Mounted)v56Choose(k===\'orders\'&&legacy?\'legacy\':k);');
+c=once(c,'root.before(shell);v40Mount(head,controls);','root.before(shell);v40Mount(head,controls);v56Mount();');
+c=once(c,'if(user.role===\'admin\'&&k===\'orders\'&&!legacy)v40OpenWork();','if(v56Mounted)v56Choose(k===\'orders\'&&legacy?\'legacy\':k);else if(user.role===\'admin\'&&k===\'orders\'&&!legacy)v40OpenWork();');
+c=once(c,"if(k==='alerts'||k==='settings'){v40CloseWork();","if(k==='alerts'||k==='settings'){v40CloseWork();if(v56Mounted)v56Choose(k);");
 // Keep the existing guarded order execution, reveal it when requested from any real workflow entry point.
 c=once(c,"function v40OpenWork(id='',filterKey='all'){if(user.role!=='admin')return;","function v40OpenWork(id='',filterKey='all'){if(user.role!=='admin')return;if(v56Mounted)v56ShowWorkflow();");
 new vm.Script(c);a=once(a,matches[0][0],'<script>'+c+'</script>');const i=a.lastIndexOf('</html>');if(i<0)throw Error('V56 HTML boundary');a=a.slice(0,i)+outerCss+a.slice(i);fs.writeFileSync(path,a);console.log('V56 original V52 assets, dashboard and order presentations integrated');
