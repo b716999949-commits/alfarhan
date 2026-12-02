@@ -1,7 +1,7 @@
 name: V54 isolated commerce checks
 on:
   push:
-    branches: [v54-secure-staging]
+    branches: [v54-secure-staging, v55-full-admin]
   workflow_dispatch:
 permissions:
   contents: read
