@@ -9,7 +9,7 @@ const css="\n<style id=\"v55-full-admin-style\">\nbody.v40owner{--hub-bg:#eef3ef
 const extra="\n const stages=Object.fromEntries(['pending','quoted','confirmed','preparing','ready','dispatch','completed'].map(k=>[k,0]));\n for(const row of all(\"SELECT CASE WHEN o.status='ready' AND f.dispatched_at IS NOT NULL THEN 'dispatch' ELSE o.status END stage,COUNT(*) n FROM orders o LEFT JOIN v38_workflow f ON o.id=f.order_id WHERE o.status<>'cancelled' GROUP BY stage\"))if(Object.hasOwn(stages,row.stage))stages[row.stage]+=Number(row.n);\n for(const row of all(\"SELECT status,COUNT(*) n FROM quick_v19 WHERE order_id IS NULL AND status IN ('pending','quoted') GROUP BY status\"))stages[row.status]+=Number(row.n);\n const categories=v28State().map(({id,name,emoji,parent,visible})=>({id,name,emoji,parent,visible}));\n";
 const old='return json(res,{counts,recent:[...recent,...quick].sort((a,b)=>b.created.localeCompare(a.created)).slice(0,8)});';
 s=once(s,old,extra+old.replace('{counts,recent:','{counts,stages,categories,recent:'));
-const matches=[...a.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/g)].filter(m=>m[1].includes('function v39Render(){')&&m[1].includes('function v40Mount(head,controls)'));
+const matches=[...a.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].filter(m=>m[1].includes('function v39Render(){')&&m[1].includes('function v40Mount(head,controls)'));
 if(matches.length!==1)throw Error('V55 navigation script missing');let c=matches[0][1];
 const start=c.indexOf('function v39Render(){'),end=c.indexOf('\n',start);if(start<0||end<0)throw Error('V55 render boundary');
 c=c.slice(0,start)+ui+c.slice(end);
