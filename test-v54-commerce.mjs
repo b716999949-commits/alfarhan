@@ -125,8 +125,27 @@ try{
  await orders.locator('[data-stage="all"]').click();
  assert.equal(await orders.locator('.ops-table tbody tr').count(),1);
  await orders.locator('[data-mode="cards"]').click();
+ // Simulate a temporary outage without touching production; keep the last successful queue.
+ await page.route('**/api/admin/v38/queue',route=>route.fulfill({status:503,contentType:'application/json',body:'{}'}),{times:1});
+ await orders.locator('[data-refresh]').click();
+ await orders.locator('#v56-order-status').filter({hasText:'تعذر تحديث الطلبات'}).waitFor({state:'visible'});
+ assert.equal(await orders.locator('.order-card').count(),1);
+ await orders.locator('[data-refresh]').click();
+ await orders.locator('#v56-order-status').filter({hasText:'آخر تحديث'}).waitFor({state:'visible'});
+ assert.equal(await orders.locator('.order-card').count(),1);
  await orders.locator('.order-card .oc-actions .soft').first().click();
  await page.locator('#v38dialog').waitFor({state:'visible'});
+ await page.locator('.v57return').click();
+ await orders.locator('.order-card').first().waitFor({state:'visible'});
+ assert.equal(await orders.locator('#v56-search').inputValue(),ib);
+ assert.equal(await orders.locator('.order-card').count(),1);
+ await page.emulateMedia({reducedMotion:'reduce'});
+ if(width<1050)await page.locator('.v41bottom [data-v41key="home"]').click();
+ else await page.locator('.v23nav [data-v56nav="home"]').click();
+ await home.locator('.kpi').first().waitFor({state:'visible'});
+ assert.equal(await home.evaluate(n=>n.getAnimations().filter(a=>a.id==='v57-enter').length),0);
+ console.log('PASS V57 transient outage recovery, preserved order search and reduced motion '+width+'x'+height);
+
  console.log('PASS V56 order cards, board, table, filtering and guarded workflow handoff '+width+'x'+height);
  assert.deepEqual(errors,[],'browser errors '+width);
  await ctx.close();
