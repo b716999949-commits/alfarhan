@@ -122,6 +122,35 @@ jobs:
                       expect(page.locator('.v56orderhost [data-mode='+mode+']')).to_have_attribute('aria-pressed','true')
                   page.locator('.v56orderhost [data-workflow]').click()
                   expect(page.locator('#v38dialog')).to_be_visible(timeout=15000)
+                  expect(page.locator('body')).to_have_class(__import__('re').compile(r'v58unified'))
+                  expect(page.locator('body')).to_have_attribute('data-v58view','workflow')
+                  expect(page.locator('.v56orderhost')).to_be_hidden()
+                  expect(page.locator('#panel')).to_be_hidden()
+                  expect(page.locator('#v30overview')).to_be_hidden()
+                  page.locator('#v58returnOrders').click()
+                  expect(page.locator('.v56orderhost')).to_be_visible()
+                  expect(page.locator('#v40workspace')).to_be_hidden()
+                  page.locator('.v56orderhost [data-legacy]').click()
+                  expect(page.locator('body')).to_have_attribute('data-v58view','legacy')
+                  expect(page.locator('#panel [data-easy-page=orders]')).to_be_visible()
+                  expect(page.locator('.v56orderhost')).to_be_hidden()
+                  expect(page.locator('#v40workspace')).to_be_hidden()
+                  page.locator('#v58returnArchive').click()
+                  expect(page.locator('.v56orderhost')).to_be_visible()
+                  expect(page.locator('#panel')).to_be_hidden()
+                  def go(key):
+                      if width<1050:
+                          page.locator('.v40menubtn').click()
+                      page.locator('.v23nav [data-v40key='+key+']').first.click()
+                      expect(page.locator('body')).to_have_attribute('data-v58view',key)
+                  for key,view in [('home','#v30overview'),('products','#panel'),('customers','#panel'),('payments','#pay20panel'),('reports','#v22Operations'),('alerts','.v23tray'),('settings','#v40settings'),('categories','#v28categoryPanel'),('orders','.v56orderhost')]:
+                      go(key)
+                      expect(page.locator(view)).to_be_visible(timeout=15000)
+                      for other in ['#v30overview','#panel','#pay20panel','#v22Operations','.v23tray','#v40settings','#v28categoryPanel','#v24appearance','.v56orderhost','#v40workspace']:
+                          if other!=view: expect(page.locator(other)).to_be_hidden()
+                      for legacy_nav in ['.easy-nav','.v22nav','.v22hero','.v54trigger']:
+                          expect(page.locator(legacy_nav)).to_be_hidden()
+                      assert page.locator('.v23nav [aria-current=page]').count()==1, 'Duplicate active menu entries'
                   assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'), 'Unexpected horizontal overflow'
                   assert not errors, errors
                   context.close()
