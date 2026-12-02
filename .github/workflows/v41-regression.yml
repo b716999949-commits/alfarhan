@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   build-and-smoke:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
@@ -61,21 +61,37 @@ jobs:
           assert call(guest,'admin/v22/report?period=day')[0]==401
           print('PASS: admin authorization, dashboard, order queue, report, customer access denial')
           PY
+      - name: Full isolated commercial transaction and security checks
+        run: FARHAN_ISOLATED_TEST=1 python3 tests/commercial_acceptance.py
+      - name: Verify database backup integrity and restart persistence
+        run: |
+          docker exec farhan-test node backup-v32.mjs
+          docker exec farhan-test python3 -c 'import sqlite3,glob; files=glob.glob("/tmp/farhan-v41-test/v32-backups/backup-*.sqlite"); assert files; db=sqlite3.connect(files[-1]); assert db.execute("PRAGMA integrity_check").fetchone()[0]=="ok"; assert db.execute("PRAGMA foreign_key_check").fetchall()==[]'
+          docker restart farhan-test
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:18080/api/products >/tmp/restart-products.json; then break; fi
+            sleep 2
+          done
+          python3 -c 'import json; assert any(p["name"]=="CI Product" and p["qty"]==8 for p in json.load(open("/tmp/restart-products.json")))'
       - name: Install Chromium test runner
         run: |
-          python3 -m pip install playwright==1.51.0
-          python3 -m playwright install --with-deps chromium
+          python3 -m venv /tmp/farhan-browser
+          /tmp/farhan-browser/bin/pip install playwright==1.51.0
+          /tmp/farhan-browser/bin/python -m playwright install --with-deps chromium
       - name: Verify desktop and mobile admin navigation
         run: |
-          python3 - <<'PY'
+          /tmp/farhan-browser/bin/python - <<'PY'
           from playwright.sync_api import sync_playwright, expect
           with sync_playwright() as p:
               browser=p.chromium.launch()
-              for width,height in [(360,800),(1440,900)]:
+              for width,height in [(320,720),(360,800),(768,1024),(1440,900)]:
                   context=browser.new_context(viewport={'width':width,'height':height})
                   page=context.new_page()
                   errors=[]
                   page.on('pageerror',lambda error:errors.append(str(error)))
+                  page.goto('http://127.0.0.1:18080/')
+                  expect(page.locator('body')).to_be_visible()
+                  assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'), 'Storefront horizontal overflow'
                   page.goto('http://127.0.0.1:18080/admin')
                   status=page.evaluate("""async () => (await fetch('/api/admin/v22/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:'test-admin@example.invalid',password:'test-only-password-123'})})).status""")
                   assert status==200
