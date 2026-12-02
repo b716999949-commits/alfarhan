@@ -94,6 +94,18 @@ try{
  const cookies=admin.split('; ').map(x=>({name:x.split('=')[0],value:x.slice(x.indexOf('=')+1),url:base}));
  await ctx.addCookies(cookies);
  await page.goto(base+'/admin',{waitUntil:'domcontentloaded'});
+ await page.locator('.v55dashboard').waitFor({state:'visible',timeout:30000});
+ await page.waitForFunction(()=>document.querySelectorAll('.v55category').length>0 && document.querySelectorAll('.v55tr').length>1);
+ assert.equal(await page.locator('.v55metric').count(),4);
+ assert.equal(await page.locator('.v55actions .v55jump').count(),8);
+ assert.equal(await page.locator('.v55ring').count(),1);
+ assert(await page.locator('.v55dashboard').evaluate(n=>n.getBoundingClientRect().width<=innerWidth+1));
+ await page.locator('.v55actions .v55jump').filter({hasText:'إدارة المنتجات'}).click();
+ await page.waitForFunction(()=>document.body.dataset.v40page==='products');
+ if(width<1050)await page.locator('.v41bottom [data-v41key="home"]').click();
+ else await page.locator('.v23nav [data-v40key="home"]').click();
+ await page.locator('.v55dashboard').waitFor({state:'visible'});
+ console.log('PASS V55 full dashboard and real navigation '+width+'x'+height);
  await page.locator('.v54trigger').waitFor({state:'visible',timeout:30000});
  await page.locator('.v54trigger').click();
  const dialog=page.locator('.v54dialog');
