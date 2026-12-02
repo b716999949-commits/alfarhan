@@ -1,4 +1,4 @@
-name: V41 regression
+name: V63 clean core regression
 on:
   pull_request:
     branches: [main]
@@ -9,9 +9,37 @@ permissions:
 jobs:
   build-and-smoke:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 30
+    outputs:
+      generated: ${{ steps.prepare_core.outputs.generated }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Prepare consolidated source (one-time migration only)
+        id: prepare_core
+        run: |
+          set -eu
+          if test -f clean-core/source-manifest.json; then
+            test -f clean-core/server.mjs
+            test -f clean-core/public/admin.html
+            echo "generated=false" >> "$GITHUB_OUTPUT"
+          else
+            docker build -f migration/Dockerfile.v62 -t farhan-migration .
+            cid=$(docker create farhan-migration)
+            trap 'docker rm "$cid" >/dev/null 2>&1 || true; rm -rf migration-output' EXIT
+            mkdir migration-output
+            docker cp "$cid:/app/server.mjs" migration-output/server.mjs
+            docker cp "$cid:/app/catalog.mjs" migration-output/catalog.mjs
+            docker cp "$cid:/app/public" migration-output/public
+            node migration/freeze-core.mjs migration-output clean-core
+            echo "generated=true" >> "$GITHUB_OUTPUT"
+          fi
+          test -f clean-core/source-manifest.json
       - name: Build complete production image
         run: docker build -t farhan-v41-test .
       - name: Start isolated test instance
@@ -27,7 +55,18 @@ jobs:
         run: |
           curl -fsS http://127.0.0.1:18080/admin >/tmp/admin.html
           grep -q 'v41-admin-style' /tmp/admin.html
-          grep -q 'function v41Mount' /tmp/admin.html
+          grep -q '/admin-shell-' /tmp/admin.html
+          docker exec farhan-test sh -c "grep -q 'function v41Mount' public/admin-shell-*.js && test ! -f upgrade-v56-runtime.mjs"
+          python3 - <<'PY'
+          import re, urllib.request
+          html=open('/tmp/admin.html').read()
+          paths=re.findall(r'<script[^>]+src="(/admin-[^"]+\.js)"',html)
+          assert any('/admin-shell-' in p for p in paths)
+          assert any('/admin-order-actions-' in p for p in paths)
+          for path in paths:
+              with urllib.request.urlopen('http://127.0.0.1:18080'+path,timeout=10) as r:
+                  assert r.status==200 and 'javascript' in r.headers.get('Content-Type','')
+          PY
           code=$(curl -sS -o /tmp/unauthorized.json -w '%{http_code}' http://127.0.0.1:18080/api/admin/orders)
           test "$code" = 401
           python3 -c 'import json; assert isinstance(json.load(open("/tmp/products.json")), list)'
@@ -103,9 +142,11 @@ jobs:
                   assert status==200
                   page.reload()
                   expect(page.locator('body')).to_have_class(__import__('re').compile(r'v40owner'),timeout=20000)
-                  expect(page.locator('body')).to_have_attribute('data-admin-edition','V62')
+                  expect(page.locator('body')).to_have_attribute('data-admin-edition','V63')
                   expect(page.locator('.v54trigger,.v54dialog')).to_have_count(0)
                   expect(page.locator('.v23shell')).to_have_count(1)
+                  expect(page.locator('#v40workspace')).to_have_count(0)
+                  assert page.locator('.v23nav [data-v40key]').evaluate_all('(nodes)=>new Set(nodes.map(n=>n.dataset.v40key)).size===nodes.length'), 'Duplicate navigation destinations'
                   expect(page.locator('#v60boot')).to_be_hidden()
                   expect(page.locator('#v38open,#v38dialog')).to_have_count(0)
                   expect(page.get_by_role('button',name='مركز V22',exact=False,include_hidden=True)).to_have_count(0)
@@ -226,6 +267,42 @@ jobs:
                   context.close()
               browser.close()
           PY
+      - name: Upload verified consolidated source
+        if: success() && steps.prepare_core.outputs.generated == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: v63-clean-core-verified
+          path: clean-core/
+          if-no-files-found: error
+          retention-days: 14
       - name: Collect logs
         if: always()
         run: docker logs farhan-test || true
+  commit-verified-core:
+    needs: build-and-smoke
+    if: needs.build-and-smoke.outputs.generated == 'true' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'v63-clean-core'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: v63-clean-core-verified
+          path: clean-core
+      - name: Commit verified direct source to the isolated V63 branch only
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -eu
+          git fetch origin refs/heads/v63-clean-core
+          test "$(git rev-parse FETCH_HEAD)" = "$EXPECTED_HEAD"
+          test -f clean-core/source-manifest.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- clean-core
+          git diff --cached --quiet && exit 0
+          git commit -m "Materialize verified V63 direct source"
+          git push origin HEAD:refs/heads/v63-clean-core
