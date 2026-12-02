@@ -94,11 +94,16 @@ jobs:
                   expect(page.locator('body')).to_be_visible()
                   assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'), 'Storefront horizontal overflow'
                   page.goto('http://127.0.0.1:18080/admin')
+                  # Unauthenticated page must expose only the modern login, never the V21 operations center.
+                  expect(page.locator('#gate')).to_be_visible()
+                  expect(page.locator('.v21-box')).to_have_count(0)
+                  for private in ['#panel','#pay20panel','#v22Operations','.v23shell','.v56orderhost']:
+                      expect(page.locator(private)).to_be_hidden()
                   status=page.evaluate("""async () => (await fetch('/api/admin/v22/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:'test-admin@example.invalid',password:'test-only-password-123'})})).status""")
                   assert status==200
                   page.reload()
                   expect(page.locator('body')).to_have_class(__import__('re').compile(r'v40owner'),timeout=20000)
-                  expect(page.locator('body')).to_have_attribute('data-admin-edition','V61')
+                  expect(page.locator('body')).to_have_attribute('data-admin-edition','V62')
                   expect(page.locator('.v54trigger,.v54dialog')).to_have_count(0)
                   expect(page.locator('.v23shell')).to_have_count(1)
                   expect(page.locator('#v60boot')).to_be_hidden()
@@ -166,11 +171,32 @@ jobs:
                   def go(key):
                       if width<1050:
                           page.locator('.v40menubtn').click()
-                      page.locator('.v23nav [data-v40key='+key+']').first.click()
+                      target=page.locator('.v23nav [data-v40key='+key+']').first
+                      if not target.is_visible():
+                          page.locator('.v40navextra summary').click()
+                      target.click()
                       expect(page.locator('body')).to_have_attribute('data-v58view',key)
-                  for key,view in [('home','#v30overview'),('products','#panel'),('customers','#panel'),('payments','#pay20panel'),('reports','#v22Operations'),('alerts','.v23tray'),('settings','#v40settings'),('categories','#v28categoryPanel'),('orders','.v56orderhost')]:
+                  for key,view in [('home','#v30overview'),('products','#panel'),('customers','#panel'),('payments','#pay20panel'),('reports','#v22Operations'),('alerts','.v23tray'),('settings','#v40settings'),('categories','#v28categoryPanel'),('appearance','#v24appearance'),('staff','#v22Operations'),('audit','#v22Operations'),('operations','#v22Operations'),('bank','#pay20panel'),('delivery','#panel'),('services','#panel'),('tools','#panel'),('orders','.v56orderhost')]:
                       go(key)
                       expect(page.locator(view)).to_be_visible(timeout=15000)
+                      expect(page.locator('.v21-box')).to_have_count(0)
+                      if key=='payments':
+                          expect(page.locator('.v62financeHeader h2')).to_have_text('مركز المدفوعات والفواتير')
+                          expect(page.locator('.v62financeMetric')).to_have_count(4,timeout=15000)
+                          expect(page.locator('.v62paymentCard').first).to_be_visible()
+                          expect(page.locator('#pay20list > .pay20-box')).to_have_count(0)
+                          first=page.locator('.v62paymentCard').first
+                          first.locator('summary').click()
+                          expect(first.get_by_role('button',name='تحميل PDF',exact=True)).to_be_visible()
+                          expect(first.get_by_role('button',name='حفظ التكلفة',exact=True)).to_be_visible()
+                          first.locator('summary').click()
+                          page.get_by_label('بحث المدفوعات',exact=True).fill('NO_MATCH_CI')
+                          expect(page.locator('.v62paymentCard')).to_have_count(0)
+                          page.get_by_label('بحث المدفوعات',exact=True).fill('')
+                          expect(page.locator('.v62paymentCard').first).to_be_visible()
+                      if key=='bank':
+                          expect(page.locator('#pay20settings').get_by_role('button',name='حفظ طرق الدفع')).to_be_visible(timeout=15000)
+
                       for other in ['#v30overview','#panel','#pay20panel','#v22Operations','.v23tray','#v40settings','#v28categoryPanel','#v24appearance','.v56orderhost','#v40workspace']:
                           if other!=view: expect(page.locator(other)).to_be_hidden()
                       for legacy_nav in ['.easy-nav','.v22nav','.v22hero','.v54trigger']:
