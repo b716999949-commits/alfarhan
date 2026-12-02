@@ -168,6 +168,17 @@ jobs:
                   page.locator('#v58returnArchive').click()
                   expect(page.locator('.v56orderhost')).to_be_visible()
                   expect(page.locator('#panel')).to_be_hidden()
+                  # Verify genuine new-order notifications do not intercept mobile navigation.
+                  toast=page.locator('.v23toastHost .v23toast[data-kind=quick]').first
+                  expect(toast).to_be_visible(timeout=20000)
+                  assert page.locator('.v23toastHost').evaluate("(el)=>getComputedStyle(el).position") not in ['fixed','absolute']
+                  if width<1050:
+                      page.locator('.v40menubtn').click()
+                      expect(page.locator('.v40menubtn')).to_have_attribute('aria-expanded','true')
+                      page.locator('.v23nav [data-v40key=orders]').click()
+                  else:
+                      page.locator('.v23nav [data-v40key=orders]').click()
+                  expect(page.locator('body')).to_have_attribute('data-v58view','orders')
                   def go(key):
                       if width<1050:
                           page.locator('.v40menubtn').click()
