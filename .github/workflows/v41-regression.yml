@@ -97,6 +97,11 @@ jobs:
                   assert status==200
                   page.reload()
                   expect(page.locator('body')).to_have_class(__import__('re').compile(r'v40owner'),timeout=20000)
+                  expect(page.locator('body')).to_have_attribute('data-admin-edition','V60')
+                  expect(page.locator('.v54trigger,.v54dialog')).to_have_count(0)
+                  expect(page.locator('.v23shell')).to_have_count(1)
+                  expect(page.locator('#v60boot')).to_be_hidden()
+                  expect(page.locator('#v38open')).to_be_hidden()
                   expect(page.get_by_role('button',name='مركز V22',exact=False,include_hidden=True)).to_have_count(0)
                   expect(page.get_by_role('button',name='الإدارة الكاملة',exact=True,include_hidden=True)).to_have_count(0)
                   if width<1050:
@@ -155,6 +160,14 @@ jobs:
                       assert page.locator('.v23nav [aria-current=page]').count()==1, 'Duplicate active menu entries'
                   assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'), 'Unexpected horizontal overflow'
                   assert not errors, errors
+                  # A failed modern initialization must not expose the old dashboard.
+                  page.route('**/api/admin/v22/me',lambda route: route.abort())
+                  page.reload()
+                  expect(page.locator('#panel')).to_be_hidden()
+                  expect(page.locator('#v22Operations')).to_be_hidden()
+                  expect(page.locator('.v54trigger,.v54dialog')).to_have_count(0)
+                  expect(page.locator('.v23shell')).to_be_hidden()
+                  expect(page.locator('#v60boot')).to_be_visible(timeout=15000)
                   context.close()
               browser.close()
           PY
