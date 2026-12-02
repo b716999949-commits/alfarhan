@@ -1,0 +1,117 @@
+name: V41 regression
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build-and-smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build complete production image
+        run: docker build -t farhan-v41-test .
+      - name: Start isolated test instance
+        run: |
+          docker run -d --name farhan-test -p 127.0.0.1:18080:3000 -e NODE_ENV=test -e DATA_DIR=/tmp/farhan-v41-test -e ADMIN_EMAIL=test-admin@example.invalid -e ADMIN_PASSWORD=test-only-password-123 farhan-v41-test
+          for i in $(seq 1 90); do
+            if curl -fsS http://127.0.0.1:18080/api/products >/tmp/products.json; then exit 0; fi
+            sleep 2
+          done
+          docker logs farhan-test
+          exit 1
+      - name: Verify V41 admin and private API
+        run: |
+          curl -fsS http://127.0.0.1:18080/admin >/tmp/admin.html
+          grep -q 'v41-admin-style' /tmp/admin.html
+          grep -q 'function v41Mount' /tmp/admin.html
+          code=$(curl -sS -o /tmp/unauthorized.json -w '%{http_code}' http://127.0.0.1:18080/api/admin/orders)
+          test "$code" = 401
+          python3 -c 'import json; assert isinstance(json.load(open("/tmp/products.json")), list)'
+      - name: Verify actual admin authorization and order reads
+        run: |
+          python3 - <<'PY'
+          import json, urllib.request, urllib.error, http.cookiejar
+          origin='http://127.0.0.1:18080'
+          def client():
+              return urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+          def call(opener, path, data=None):
+              headers={'Origin':origin,'Sec-Fetch-Site':'same-origin'}
+              if data is not None: headers['Content-Type']='application/json'
+              req=urllib.request.Request(origin+'/api/'+path, data=None if data is None else json.dumps(data).encode(), headers=headers)
+              try:
+                  with opener.open(req,timeout=15) as r: return r.status,json.load(r)
+              except urllib.error.HTTPError as e: return e.code,None
+          admin=client()
+          guest=client()
+          assert call(guest,'admin/v39/summary')[0]==401
+          assert call(admin,'admin/v22/login',{'email':'test-admin@example.invalid','password':'test-only-password-123'})[0]==200
+          code,summary=call(admin,'admin/v39/summary')
+          assert code==200 and 'counts' in summary
+          code,queue=call(admin,'admin/v38/queue')
+          assert code==200 and set(queue)>={'quick','active','recent'}
+          assert call(admin,'admin/v22/report?period=day')[0]==200
+          assert call(guest,'register',{'email':'customer-v41@example.invalid','name':'Test Customer','password':'test-customer-123'})[0]==201
+          assert call(guest,'admin/v39/summary')[0]==401, 'Customer session must not authorize admin API'
+          assert call(guest,'admin/v38/queue')[0]==401, 'Customer session must not authorize order queue'
+          assert call(guest,'admin/v22/login',{'email':'customer-v41@example.invalid','password':'test-customer-123'})[0]==401
+          assert call(guest,'admin/v22/report?period=day')[0]==401
+          print('PASS: admin authorization, dashboard, order queue, report, customer access denial')
+          PY
+      - name: Full isolated commercial transaction and security checks
+        run: FARHAN_ISOLATED_TEST=1 python3 tests/commercial_acceptance.py
+      - name: Verify database backup integrity and restart persistence
+        run: |
+          docker exec farhan-test node backup-v32.mjs
+          docker exec farhan-test python3 -c 'import sqlite3,glob; files=glob.glob("/tmp/farhan-v41-test/v32-backups/backup-*.sqlite"); assert files; db=sqlite3.connect(files[-1]); assert db.execute("PRAGMA integrity_check").fetchone()[0]=="ok"; assert db.execute("PRAGMA foreign_key_check").fetchall()==[]'
+          docker restart farhan-test
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:18080/api/products >/tmp/restart-products.json; then break; fi
+            sleep 2
+          done
+          python3 -c 'import json; assert any(p["name"]=="CI Product" and p["qty"]==8 for p in json.load(open("/tmp/restart-products.json")))'
+      - name: Install Chromium test runner
+        run: |
+          python3 -m venv /tmp/farhan-browser
+          /tmp/farhan-browser/bin/pip install playwright==1.51.0
+          /tmp/farhan-browser/bin/python -m playwright install --with-deps chromium
+      - name: Verify desktop and mobile admin navigation
+        run: |
+          /tmp/farhan-browser/bin/python - <<'PY'
+          from playwright.sync_api import sync_playwright, expect
+          with sync_playwright() as p:
+              browser=p.chromium.launch()
+              for width,height in [(320,720),(360,800),(768,1024),(1440,900)]:
+                  context=browser.new_context(viewport={'width':width,'height':height})
+                  page=context.new_page()
+                  errors=[]
+                  page.on('pageerror',lambda error:errors.append(str(error)))
+                  page.goto('http://127.0.0.1:18080/')
+                  expect(page.locator('body')).to_be_visible()
+                  assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'), 'Storefront horizontal overflow'
+                  page.goto('http://127.0.0.1:18080/admin')
+                  status=page.evaluate("""async () => (await fetch('/api/admin/v22/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:'test-admin@example.invalid',password:'test-only-password-123'})})).status""")
+                  assert status==200
+                  page.reload()
+                  expect(page.locator('body')).to_have_class(__import__('re').compile(r'v40owner'),timeout=20000)
+                  if width<1050:
+                      expect(page.locator('.v41bottom')).to_be_visible()
+                      page.locator('.v41bottom [data-v41key=products]').click()
+                      expect(page.locator('body')).to_have_attribute('data-v40page','products')
+                      page.locator('.v41bottom [data-v41key=orders]').click()
+                  else:
+                      expect(page.locator('.v41bottom')).to_be_hidden()
+                      page.locator('[data-v40key=orders]').click()
+                  expect(page.locator('body')).to_have_attribute('data-v40page','orders')
+                  expect(page.locator('#v38dialog')).to_be_visible(timeout=15000)
+                  assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'), 'Unexpected horizontal overflow'
+                  assert not errors, errors
+                  context.close()
+              browser.close()
+          PY
+      - name: Collect logs
+        if: always()
+        run: docker logs farhan-test || true
