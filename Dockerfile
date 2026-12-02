@@ -7,7 +7,7 @@ RUN npm run build
 
 FROM node:22-bookworm-slim
 WORKDIR /app
-RUN apt-get update && apt-get install -y --no-install-recommends python3 python3-venv libgomp1 ca-certificates fonts-dejavu-core && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends python3 python3-venv libgomp1 ca-certificates fonts-dejavu-core libraqm0 libfribidi0 && rm -rf /var/lib/apt/lists/*
 COPY ultra-requirements.txt ./
 RUN python3 -m venv /opt/ultra && /opt/ultra/bin/pip install --no-cache-dir -r ultra-requirements.txt
 COPY package.json server.mjs catalog.mjs products.json integrate-catalog.mjs upgrade-v12.mjs upgrade-v16.mjs upgrade-ultra.mjs upgrade-commerce.mjs upgrade-quick.mjs upgrade-payment.mjs payment-server.txt payment-routes.txt payment-ui.js payment_invoice.py ultra_service.py ultra-start.sh ./
@@ -26,6 +26,7 @@ COPY AF-*.webp ./public/catalog-images/
 COPY --from=frontend /build/ultra.js ./public/ultra.js
 COPY --from=frontend /build/node_modules/ws ./node_modules/ws
 RUN node integrate-catalog.mjs && node upgrade-v12.mjs && node upgrade-v16.mjs && node upgrade-ultra.mjs && node upgrade-commerce.mjs && node upgrade-quick.mjs && node upgrade-payment.mjs && node upgrade-v22-runtime.mjs && node upgrade-v23-runtime.mjs && node upgrade-v24-runtime.mjs && node upgrade-v25-runtime.mjs && node upgrade-v26-runtime.mjs && node upgrade-v27-runtime.mjs && node upgrade-v28-runtime.mjs && node upgrade-v29-runtime.mjs && node upgrade-v30-runtime.mjs && node upgrade-v32.mjs && node upgrade-v33-runtime.mjs && node upgrade-v38-runtime.mjs && node upgrade-v39-runtime.mjs && node upgrade-v40-runtime.mjs && node --check upgrade-v41-runtime.mjs && node upgrade-v41-runtime.mjs && node upgrade-security.mjs && node --check server.mjs
+RUN /opt/ultra/bin/python -c "from PIL import features; assert features.check('raqm'), 'Arabic invoice shaping unavailable'" && printf '%s' '{"id":"CI-PDF","customer":"عميل تجريبي","created":"2026-12-02","method":"تحويل بنكي","state":"مدفوع","items":[{"name":"تفاح","unit":"كيلو","qty":2,"price":12.5}],"subtotal":25,"fee":5,"total":30}' | /opt/ultra/bin/python payment_invoice.py > /tmp/ci-invoice.pdf && /opt/ultra/bin/python -c "from pathlib import Path; p=Path('/tmp/ci-invoice.pdf'); assert p.read_bytes().startswith(b'%PDF'); p.unlink()"
 ENV NODE_ENV=production DATA_DIR=/data PORT=3000 PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
 EXPOSE 3000
 CMD ["bash","ultra-start.sh"]
