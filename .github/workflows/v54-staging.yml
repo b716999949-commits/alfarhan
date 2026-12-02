@@ -1,0 +1,28 @@
+name: V54 isolated commerce checks
+on:
+  push:
+    branches: [v54-secure-staging]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  staging:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build store
+        run: docker build -t farhan-v54-test .
+      - name: Start isolated store and test
+        shell: bash
+        run: |
+          set -euo pipefail
+          export V54_TEST_PASSWORD="$(openssl rand -hex 24)"
+          docker run -d --name farhan-v54-ci -p 127.0.0.1:18454:3000 -e NODE_ENV=test -e DATA_DIR=/tmp/v54-data -e ADMIN_EMAIL=v54-test@example.invalid -e ADMIN_PASSWORD="$V54_TEST_PASSWORD" farhan-v54-test
+          trap 'docker rm -f farhan-v54-ci >/dev/null 2>&1 || true' EXIT
+          node test-v54-staging.mjs
+          docker exec farhan-v54-ci node backup-local.mjs /tmp/v54-backup.sqlite
+          docker exec farhan-v54-ci node --input-type=module -e "import {DatabaseSync} from 'node:sqlite'; const db=new DatabaseSync('/tmp/v54-backup.sqlite',{readOnly:true});if(Object.values(db.prepare('PRAGMA integrity_check').get())[0]!=='ok')process.exit(1);db.close()"
