@@ -31,3 +31,8 @@ jobs:
           node test-v54-commerce.mjs
           docker exec farhan-v54-ci node backup-local.mjs /tmp/v54-backup.sqlite
           docker exec farhan-v54-ci node --input-type=module -e "import {DatabaseSync} from 'node:sqlite'; const db=new DatabaseSync('/tmp/v54-backup.sqlite',{readOnly:true});if(Object.values(db.prepare('PRAGMA integrity_check').get())[0]!=='ok')process.exit(1);db.close()"
+          mkdir -p "$RUNNER_TEMP/v54-restore"
+          docker cp farhan-v54-ci:/tmp/v54-backup.sqlite "$RUNNER_TEMP/v54-restore/store.sqlite"
+          docker run -d --name farhan-v54-restore -p 127.0.0.1:18455:3000 -v "$RUNNER_TEMP/v54-restore:/data" -e NODE_ENV=test -e DATA_DIR=/data farhan-v54-test
+          trap 'docker rm -f farhan-v54-ci farhan-v54-restore >/dev/null 2>&1 || true' EXIT
+          V54_RESTORE_URL=http://127.0.0.1:18455 node test-v54-restore.mjs
