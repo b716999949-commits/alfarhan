@@ -106,6 +106,21 @@ jobs:
                       expect(page.locator('.v41bottom')).to_be_hidden()
                       page.locator('[data-v40key=orders]').click()
                   expect(page.locator('body')).to_have_attribute('data-v40page','orders')
+                  expect(page.locator('.v56orderhost')).to_be_visible(timeout=15000)
+                  expect(page.locator('.v56orderhost #v56-order-status')).to_contain_text('آخر تحديث',timeout=15000)
+                  detail=page.locator('.v56orderhost .orders-grid button[data-detail]').first
+                  expect(detail).to_be_visible(timeout=15000)
+                  detail.click()
+                  drawer=page.locator('.v56orderhost .v57detail')
+                  expect(drawer).to_be_visible()
+                  expect(drawer.locator('.detail-grid')).to_be_visible()
+                  expect(drawer.locator('.timeline')).to_be_visible()
+                  drawer.locator('[data-v57-close]').first.click()
+                  expect(drawer).to_be_hidden()
+                  for mode in ['board','table','cards']:
+                      page.locator('.v56orderhost [data-mode='+mode+']').click()
+                      expect(page.locator('.v56orderhost [data-mode='+mode+']')).to_have_attribute('aria-pressed','true')
+                  page.locator('.v56orderhost [data-workflow]').click()
                   expect(page.locator('#v38dialog')).to_be_visible(timeout=15000)
                   assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'), 'Unexpected horizontal overflow'
                   assert not errors, errors
