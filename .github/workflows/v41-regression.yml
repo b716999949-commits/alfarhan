@@ -259,14 +259,24 @@ jobs:
                           expect(page.locator('.v64opsCard')).to_have_count(1)
                           page.evaluate("window.__printCalls=0;window.print=()=>{window.__printCalls++}")
                           card.get_by_role('button',name='طباعة تقرير العملية',exact=True).click()
+                          preview=page.locator('#v64PrintPreview')
+                          expect(preview).to_be_visible()
+                          expect(preview.locator('.v64printBody')).to_contain_text(rid)
                           expect(page.locator('#v22Print')).to_contain_text(rid)
+                          assert page.evaluate('window.__printCalls')==0, 'Preparing a report must not invoke print'
+                          print_button=preview.get_by_role('button',name='طباعة / حفظ PDF',exact=True)
+                          print_button.click()
+                          expect(print_button).to_be_disabled()
                           page.wait_for_function('window.__printCalls >= 1',timeout=15000)
                           count=page.evaluate('window.__printCalls')
-                          assert count==1, f'Expected one print invocation, got {count!r} at {width}px'
+                          assert count==1, f'Expected exactly one explicit print, got {count!r} at {width}px'
                           expect(page.locator('body')).to_have_class(__import__('re').compile(r'v22printing'))
                           pdf=page.pdf(format='A4',print_background=True)
                           assert pdf.startswith(b'%PDF-') and len(pdf)>1000, 'Invalid print report PDF'
                           page.evaluate("window.dispatchEvent(new Event('afterprint'))")
+                          expect(print_button).to_be_enabled()
+                          preview.get_by_role('button',name='إغلاق المعاينة').click()
+                          expect(preview).to_be_hidden()
                           page.get_by_label('البحث برقم الطلب أو الاسم أو الهاتف').fill('NO_MATCH_CI')
                           page.get_by_role('button',name='بحث / تحديث',exact=True).click()
                           expect(page.locator('.v64opsCard')).to_have_count(0)
