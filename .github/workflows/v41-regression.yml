@@ -257,7 +257,10 @@ jobs:
                           page.get_by_label('البحث برقم الطلب أو الاسم أو الهاتف').fill(rid)
                           page.get_by_role('button',name='بحث / تحديث',exact=True).click()
                           expect(page.locator('.v64opsCard')).to_have_count(1)
-                          page.evaluate("window.__printCalls=0;window.print=()=>{window.__printCalls++}")
+                          # Playwright auto-invokes a function returned by an evaluated expression.
+                          # Install the print spy inside a function that returns no function.
+                          page.evaluate("() => { window.__printCalls=0; window.print=()=>{window.__printCalls++}; }")
+                          assert page.evaluate('window.__printCalls')==0, 'Print spy must start at zero before any click'
                           card.get_by_role('button',name='طباعة تقرير العملية',exact=True).click()
                           preview=page.locator('#v64PrintPreview')
                           expect(preview).to_be_visible()
