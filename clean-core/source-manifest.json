@@ -1,0 +1,55 @@
+{
+  "edition": "V63 CLEAN CORE PRO",
+  "modules": [
+    {
+      "file": "admin-module-01-adf49c962c1f.js",
+      "sha256": "adf49c962c1ffdf8379c84384617f5aa1756ac2ee6777772e2ccfe8abbafad01"
+    },
+    {
+      "file": "admin-module-02-f25051c488e9.js",
+      "sha256": "f25051c488e9ab7c0b87a23c6dd35cead4a8b9f3792313091c6923c8e2614c3c"
+    },
+    {
+      "file": "admin-module-03-141093cfa1d7.js",
+      "sha256": "141093cfa1d7aea8806f688ddf9f46bfdf97aca81744ca96a255d3652da87135"
+    },
+    {
+      "file": "admin-module-04-a833e78e2849.js",
+      "sha256": "a833e78e2849b894d3a11aa4ca21012afdb66b5006113515f66e9cb0b4e35206"
+    },
+    {
+      "file": "admin-module-05-58dd036ceb01.js",
+      "sha256": "58dd036ceb01a3c3cdc3c497e4a6f7785d4f9d5e75be842021c9eeb6d71a4ec6"
+    },
+    {
+      "file": "admin-module-06-4c105932d857.js",
+      "sha256": "4c105932d85708ed15ae841a37469476134af147cc6ae5f74bae733d09fbdbf3"
+    },
+    {
+      "file": "admin-finance-07-3c0b45527229.js",
+      "sha256": "3c0b45527229f7c29f81c9830ea94a9bd27e8d7544b8e72310abbf1f0692cb4d"
+    },
+    {
+      "file": "admin-auth-08-30ce27ec8d55.js",
+      "sha256": "30ce27ec8d55510dad41300c4621eab29b59d50dfa021dfcfdef5f0f50623347"
+    },
+    {
+      "file": "admin-shell-09-8b1a955de6ad.js",
+      "sha256": "8b1a955de6ad6475809c158dd44a0d69ddabc93ec0c30ee7a6f36bd5dd856949"
+    },
+    {
+      "file": "admin-module-10-eda37dc5c6d1.js",
+      "sha256": "eda37dc5c6d1c43e6697109e6e994ff96ec517a91da8acdf7ed614935dcdfd92"
+    },
+    {
+      "file": "admin-module-11-4e690cb7a857.js",
+      "sha256": "4e690cb7a85780602e4ab817e3d018c52971fc38b0d75da2df67e3930d7632ca"
+    },
+    {
+      "file": "admin-order-actions-12-98f53cb0e955.js",
+      "sha256": "98f53cb0e955c63c14235f798e66ac9be0f1bb074a59ffb461e085ddef3c9701"
+    }
+  ],
+  "adminSha256": "689905fadb937be9c427e49ac843a9e2203b539cca6d30141627ab7520452eef",
+  "serverSha256": "bac9d0a06c9c985102e862e78869149ac7931ed164cc34a3d08df961159306b4"
+}
