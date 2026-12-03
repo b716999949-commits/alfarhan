@@ -34,8 +34,8 @@
       "sha256": "524829e70180441cbf3a7c948053c6e20a0c6cd338371ee8b52ce5b09e0c5564"
     },
     {
-      "file": "admin-shell-09-8b1a955de6ad.js",
-      "sha256": "1537803515908ec127c825720df8bb5895b093065b14c7f35306ceba2e300585"
+      "file": "admin-shell-09-f5b003420818.js",
+      "sha256": "f5b003420818f6c4b2522944a2f6b68feb80c5aeaabfec0ea2e47ae5a46b46b5"
     },
     {
       "file": "admin-module-10-eda37dc5c6d1.js",
@@ -50,6 +50,7 @@
       "sha256": "98f53cb0e955c63c14235f798e66ac9be0f1bb074a59ffb461e085ddef3c9701"
     }
   ],
-  "adminSha256": "6c0a4184748c329873a0d368f7617a3e0219ad24b6738c6867231294dd7e8678",
-  "serverSha256": "bac9d0a06c9c985102e862e78869149ac7931ed164cc34a3d08df961159306b4"
+  "adminSha256": "643d4c8defaa5351b076e3e5a2e547bf62a5af186dcdb23cb660346376809a24",
+  "serverSha256": "bac9d0a06c9c985102e862e78869149ac7931ed164cc34a3d08df961159306b4",
+  "presentation": "V65 SIMPLE SMART ADMIN"
 }
