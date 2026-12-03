@@ -260,7 +260,10 @@ jobs:
                           page.evaluate("window.__printCalls=0;window.print=()=>{window.__printCalls++}")
                           card.get_by_role('button',name='طباعة تقرير العملية',exact=True).click()
                           expect(page.locator('#v22Print')).to_contain_text(rid)
-                          assert page.evaluate('window.__printCalls')==1
+                          page.wait_for_function('window.__printCalls >= 1',timeout=15000)
+                          assert page.evaluate('window.__printCalls')==1, 'Expected one print invocation'
+                          pdf=page.pdf(format='A4',print_background=True)
+                          assert pdf.startswith(b'%PDF-') and len(pdf)>1000, 'Invalid print report PDF'
                           page.evaluate("window.dispatchEvent(new Event('afterprint'))")
                           page.get_by_label('البحث برقم الطلب أو الاسم أو الهاتف').fill('NO_MATCH_CI')
                           page.get_by_role('button',name='بحث / تحديث',exact=True).click()
