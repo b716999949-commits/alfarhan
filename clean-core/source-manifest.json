@@ -50,7 +50,7 @@
       "sha256": "98f53cb0e955c63c14235f798e66ac9be0f1bb074a59ffb461e085ddef3c9701"
     }
   ],
-  "adminSha256": "643d4c8defaa5351b076e3e5a2e547bf62a5af186dcdb23cb660346376809a24",
+  "adminSha256": "7a673e06529293fa8dfa162d5a850d1200936b603834374003f960adaf9cf7d3",
   "serverSha256": "bac9d0a06c9c985102e862e78869149ac7931ed164cc34a3d08df961159306b4",
   "presentation": "V65 SIMPLE SMART ADMIN"
 }

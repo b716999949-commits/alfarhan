@@ -220,5 +220,27 @@ body.v40owner .v40topbar{background:#103d2b!important;box-shadow:none!important}
 body.v40owner .v23nav .v23button[aria-current=page]::before{display:none!important}
 @media(prefers-reduced-motion:reduce){body.v40owner .v23nav *,body.v40owner .v40topbar *{animation:none!important;transition:none!important}}
 @media print{body.v40owner .v23nav,body.v40owner .v40topbar{display:none!important}}
+
+/* V65 mobile navigation: full-screen drawer, preserving existing open/close and access control. */
+@media screen and (max-width:1049px){
+  body.v40owner.v40-menu-open .v23nav:not([hidden]){
+    position:fixed!important;inset:0!important;width:100%!important;min-width:0!important;max-width:none!important;
+    height:100vh!important;height:100dvh!important;max-height:none!important;box-sizing:border-box!important;
+    padding:calc(14px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))!important;
+    overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;z-index:100!important;
+    border:0!important;border-radius:0!important;box-shadow:none!important;
+  }
+  body.v40owner.v40-menu-open .v23nav .v30brand{min-height:60px;padding-inline-end:84px!important;flex-shrink:0}
+  body.v40owner.v40-menu-open .v23nav .v40navgroup,body.v40owner.v40-menu-open .v23nav .v40navextra{flex-shrink:0;gap:5px}
+  body.v40owner.v40-menu-open .v23nav .v23button{width:100%!important;min-height:48px!important;font-size:15px!important;white-space:normal!important}
+  body.v40owner.v40-menu-open .v40shade:not([hidden]){
+    display:grid!important;place-items:center;position:fixed!important;inset:calc(15px + env(safe-area-inset-top,0px)) auto auto max(16px,env(safe-area-inset-left,0px))!important;
+    width:76px!important;height:44px!important;min-height:44px!important;z-index:101!important;
+    border:1px solid #cadfce!important;border-radius:10px!important;background:#fff!important;color:#195b3c!important;box-shadow:0 2px 8px #173b261a!important;
+  }
+  body.v40owner.v40-menu-open .v40shade:not([hidden])::after{content:"إغلاق ×";font-size:13px;font-weight:700}
+  body.v40owner.v40-menu-open .v40shade:focus-visible{outline:3px solid #195b3c;outline-offset:2px}
+  body.v40owner .v23nav[hidden],body.v40owner .v40shade[hidden]{display:none!important}
+}
 </style>
 </html>
