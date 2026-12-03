@@ -1,5 +1,5 @@
 {
-  "edition": "V63 CLEAN CORE PRO",
+  "edition": "V64 CLEAN CORE PRO",
   "modules": [
     {
       "file": "admin-module-01-adf49c962c1f.js",
@@ -31,11 +31,11 @@
     },
     {
       "file": "admin-auth-08-30ce27ec8d55.js",
-      "sha256": "30ce27ec8d55510dad41300c4621eab29b59d50dfa021dfcfdef5f0f50623347"
+      "sha256": "524829e70180441cbf3a7c948053c6e20a0c6cd338371ee8b52ce5b09e0c5564"
     },
     {
       "file": "admin-shell-09-8b1a955de6ad.js",
-      "sha256": "8b1a955de6ad6475809c158dd44a0d69ddabc93ec0c30ee7a6f36bd5dd856949"
+      "sha256": "1537803515908ec127c825720df8bb5895b093065b14c7f35306ceba2e300585"
     },
     {
       "file": "admin-module-10-eda37dc5c6d1.js",
@@ -50,6 +50,6 @@
       "sha256": "98f53cb0e955c63c14235f798e66ac9be0f1bb074a59ffb461e085ddef3c9701"
     }
   ],
-  "adminSha256": "689905fadb937be9c427e49ac843a9e2203b539cca6d30141627ab7520452eef",
+  "adminSha256": "6c0a4184748c329873a0d368f7617a3e0219ad24b6738c6867231294dd7e8678",
   "serverSha256": "bac9d0a06c9c985102e862e78869149ac7931ed164cc34a3d08df961159306b4"
 }

@@ -1,4 +1,4 @@
-name: V63 clean core regression
+name: V64 native administration regression
 on:
   pull_request:
     branches: [main]
@@ -24,7 +24,7 @@ jobs:
           import json, pathlib, hashlib
           root=pathlib.Path('clean-core')
           manifest=json.loads((root/'source-manifest.json').read_text())
-          assert manifest['edition']=='V63 CLEAN CORE PRO'
+          assert manifest['edition']=='V64 CLEAN CORE PRO'
           assert len(manifest['modules'])==12
           for m in manifest['modules']:
               assert hashlib.sha256((root/'public'/m['file']).read_bytes()).hexdigest()==m['sha256'],m['file']
@@ -133,12 +133,22 @@ jobs:
                   assert status==200
                   page.reload()
                   expect(page.locator('body')).to_have_class(__import__('re').compile(r'v40owner'),timeout=20000)
-                  expect(page.locator('body')).to_have_attribute('data-admin-edition','V63')
+                  expect(page.locator('body')).to_have_attribute('data-admin-edition','V64')
                   expect(page.locator('.v54trigger,.v54dialog')).to_have_count(0)
                   expect(page.locator('.v23shell')).to_have_count(1)
                   expect(page.locator('#v40workspace')).to_have_count(0)
                   assert page.locator('.v23nav [data-v40key]').evaluate_all('(nodes)=>new Set(nodes.map(n=>n.dataset.v40key)).size===nodes.length'), 'Duplicate navigation destinations'
                   expect(page.locator('#v60boot')).to_be_hidden()
+                  page.locator('.v40account > summary').click()
+                  account=page.locator('.v40accountmenu')
+                  expect(account.locator('.v64accountHead')).to_be_visible()
+                  expect(account.locator('.v64accountGroup')).to_have_count(3)
+                  expect(account.get_by_role('button',name='أمان الحساب والنسخ الاحتياطي')).to_be_visible()
+                  expect(account.get_by_role('button',name='الموظفون والصلاحيات')).to_be_visible()
+                  expect(account.get_by_role('link',name='فتح المتجر')).to_be_visible()
+                  expect(account.get_by_role('button',name='خروج',exact=True)).to_be_visible()
+                  account.get_by_role('button',name='إغلاق قائمة الحساب').click()
+                  expect(account).to_be_hidden()
                   expect(page.locator('#v38open,#v38dialog')).to_have_count(0)
                   expect(page.get_by_role('button',name='مركز V22',exact=False,include_hidden=True)).to_have_count(0)
                   expect(page.get_by_role('button',name='الإدارة الكاملة',exact=True,include_hidden=True)).to_have_count(0)
@@ -237,6 +247,45 @@ jobs:
                           expect(page.locator('.v62paymentCard')).to_have_count(0)
                           page.get_by_label('بحث المدفوعات',exact=True).fill('')
                           expect(page.locator('.v62paymentCard').first).to_be_visible()
+                      if key=='operations':
+                          expect(page.locator('.v64opsHero')).to_be_visible()
+                          expect(page.locator('.v64opsMetric')).to_have_count(4)
+                          card=page.locator('.v64opsCard').first
+                          expect(card).to_be_visible(timeout=15000)
+                          expect(page.locator('#v22Operations .v22entry')).to_have_count(0)
+                          rid=card.get_attribute('data-order-id')
+                          page.get_by_label('البحث برقم الطلب أو الاسم أو الهاتف').fill(rid)
+                          page.get_by_role('button',name='بحث / تحديث',exact=True).click()
+                          expect(page.locator('.v64opsCard')).to_have_count(1)
+                          # Playwright auto-invokes a function returned by an evaluated expression.
+                          # Install the print spy inside a function that returns no function.
+                          page.evaluate("() => { window.__printCalls=0; window.print=()=>{window.__printCalls++}; }")
+                          assert page.evaluate('window.__printCalls')==0, 'Print spy must start at zero before any click'
+                          card.get_by_role('button',name='طباعة تقرير العملية',exact=True).click()
+                          preview=page.locator('#v64PrintPreview')
+                          expect(preview).to_be_visible()
+                          expect(preview.locator('.v64printBody')).to_contain_text(rid)
+                          expect(page.locator('#v22Print')).to_contain_text(rid)
+                          assert page.evaluate('window.__printCalls')==0, 'Preparing a report must not invoke print'
+                          print_button=preview.get_by_role('button',name='طباعة / حفظ PDF',exact=True)
+                          print_button.click()
+                          expect(print_button).to_be_disabled()
+                          page.wait_for_function('window.__printCalls >= 1',timeout=15000)
+                          count=page.evaluate('window.__printCalls')
+                          assert count==1, f'Expected exactly one explicit print, got {count!r} at {width}px'
+                          expect(page.locator('body')).to_have_class(__import__('re').compile(r'v22printing'))
+                          pdf=page.pdf(format='A4',print_background=True)
+                          assert pdf.startswith(b'%PDF-') and len(pdf)>1000, 'Invalid print report PDF'
+                          page.evaluate("window.dispatchEvent(new Event('afterprint'))")
+                          expect(print_button).to_be_enabled()
+                          preview.get_by_role('button',name='إغلاق المعاينة').click()
+                          expect(preview).to_be_hidden()
+                          page.get_by_label('البحث برقم الطلب أو الاسم أو الهاتف').fill('NO_MATCH_CI')
+                          page.get_by_role('button',name='بحث / تحديث',exact=True).click()
+                          expect(page.locator('.v64opsCard')).to_have_count(0)
+                          page.get_by_label('البحث برقم الطلب أو الاسم أو الهاتف').fill('')
+                          page.get_by_role('button',name='بحث / تحديث',exact=True).click()
+                          expect(card).to_be_visible()
                       if key=='bank':
                           expect(page.locator('#pay20settings').get_by_role('button',name='حفظ طرق الدفع')).to_be_visible(timeout=15000)
 

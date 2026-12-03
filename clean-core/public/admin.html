@@ -176,4 +176,35 @@ body.v40owner .v40navextra summary{font-weight:700;border-radius:10px}
 body:not(.v60ready) .easy-brand img{width:54px;height:54px;padding:5px;object-fit:contain;background:#fff;border-radius:14px}
 body:not(.v60ready) #gate h2{font-weight:800}
 @media(prefers-reduced-motion:reduce){.v63titleIcon{animation:none!important}}
+
+/* Unified account and transaction presentation; direct source, no legacy overlays. */
+body.v40owner .v40accountmenu{width:min(360px,calc(100vw - 28px));padding:0;gap:0;background:#fff!important;border:1px solid #e2ece5;box-shadow:0 18px 60px #073d2b38;overflow:auto;border-radius:20px;max-height:min(78vh,690px)}
+.v64accountHead{display:flex;align-items:center;gap:12px;background:linear-gradient(120deg,#08743b,#043d2c);padding:18px;color:#fff;position:sticky;top:0;z-index:2}
+.v64accountAvatar{width:46px;height:46px;display:grid;place-items:center;background:#ffffff22;border-radius:15px;flex:none;color:#fff}
+.v64accountIdentity{display:grid;gap:3px;flex:1;min-width:0}.v64accountIdentity small{color:#d6f3df!important;font-size:11px}.v64accountIdentity strong{font-size:18px;overflow-wrap:anywhere}.v64role{font-size:11px;color:#d0f1d8}
+body.v40owner .v40accountmenu .v64accountClose{width:36px!important;min-height:36px!important;height:36px;background:#ffffff22!important;color:#fff!important;border:1px solid #ffffff35!important;border-radius:11px!important;font-size:24px;padding:0!important;display:grid!important;place-items:center;flex:none}
+.v64accountGroup{padding:12px 13px 5px}.v64accountGroup h3{font-size:12px!important;color:#688173!important;margin:3px 3px 8px;font-weight:bold}
+.v64accountRow{display:flex;align-items:center;gap:9px;border:1px solid #e4eee6;background:#f9fcfa;border-radius:13px;padding:8px 10px;margin:6px 0;min-width:0}
+.v64accountIcon{width:35px;height:35px;background:#e7f5ea;color:#0b8537;display:grid;place-items:center;border-radius:10px;flex:none}
+.v64accountCopy{min-width:0;flex:1;display:grid;gap:3px}
+body.v40owner .v40accountmenu .v64accountAction{border:0!important;background:transparent!important;color:#17472d!important;padding:0!important;margin:0!important;min-height:34px!important;width:100%!important;text-align:right!important;display:flex!important;align-items:center;text-decoration:none;font-size:13px!important;font-weight:700;box-shadow:none!important}
+.v64accountCopy small{font-size:10px;line-height:1.4;color:#738478!important;overflow-wrap:anywhere}.v64accountArrow{color:#6e9278;font-size:20px}
+.v64logout{background:#fff6f5;border-color:#f4deda}.v64logout .v64accountIcon{background:#fce6e3;color:#b84e47}body.v40owner .v40accountmenu .v64logout .v64accountAction{color:#b84e47!important}
+body.v40owner .v40accountmenu .v64accountGroup:last-child{padding-bottom:14px}
+.v64opsHero{display:flex;align-items:center;background:linear-gradient(120deg,#08743b,#043d2c);color:#fff;border-radius:16px;padding:18px;margin:0 0 14px}.v64opsHero small,.v64opsHero p{color:#d8f0de!important;font-size:12px}.v64opsHero h3{font-size:20px!important;color:#fff!important;margin:5px 0}
+.v64opsMetrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-bottom:14px}
+body .v64opsMetrics .v64opsMetric{background:#f5faf6!important;border:1px solid #dfece2!important;color:#184a2d!important;border-inline-start:4px solid #0b9041!important;border-radius:13px!important;display:grid;gap:6px;padding:12px;text-align:right;min-width:0;box-shadow:none!important}
+.v64opsMetric small{font-size:11px;overflow-wrap:anywhere}.v64opsMetric strong{font-size:25px}.v64opsMetric[data-scope=active]{border-inline-start-color:#e1a235!important}.v64opsMetric[data-scope=completed]{border-inline-start-color:#729087!important}.v64opsMetric[aria-pressed=true]{outline:2px solid #0b9041;outline-offset:-2px}
+.v64opsTools{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;align-items:end;gap:10px;padding:12px;border:1px solid #e2ece4;border-radius:14px;background:#f7faf8}.v64opsTools label{min-width:0;margin:0!important;font-size:12px}.v64opsTools input,.v64opsTools select{margin-top:5px}.v64opsTools button{min-height:44px}
+.v64opsHint{font-size:11px!important;color:#6e8175!important;margin:12px 0!important}
+.v64opsGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:12px}
+.v64opsCard{display:grid!important;gap:10px;border:1px solid #dfe9e1;border-radius:17px;padding:15px;background:#fff;min-width:0;box-shadow:0 3px 13px #143b230c;overflow-wrap:anywhere}
+.v64opsCardHead{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.v64opsCardHead>div{min-width:0}.v64opsCardHead small{font-size:11px;color:#708578}.v64opsCardHead h4{font-size:17px;color:#173d2b;margin:5px 0}
+.v64opsBadge,.v64opsPay{display:inline-block;white-space:normal;font-size:11px;border-radius:20px;padding:6px 9px;background:#e8f0ec;color:#496c58;align-self:start}.v64opsBadge[data-state=confirmed],.v64opsBadge[data-state=preparing]{background:#fff1d6;color:#946313}.v64opsBadge[data-state=cancelled]{background:#fce8e8;color:#a64343}.v64opsPay[data-state=paid]{background:#dcf5e4;color:#087b32}.v64opsPay[data-state=review]{background:#fff1d6;color:#946313}
+.v64opsMeta{display:flex;flex-wrap:wrap;gap:6px}.v64opsMeta span{font-size:11px;background:#f2f6f3;color:#5c7564;border-radius:7px;padding:5px 7px}
+.v64opsTotal{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid #e8eee9;padding-top:10px}.v64opsTotal>div{display:grid;gap:4px}.v64opsTotal small{font-size:11px;color:#708578}.v64opsTotal strong{font-size:21px;color:#126735}
+.v64opsActions{display:flex;flex-wrap:wrap;gap:8px}.v64opsActions button{flex:1;min-width:0;white-space:normal}.v64opsActions .v64print{background:linear-gradient(110deg,#0d8d35,#08762b)!important;color:#fff!important}
+.v64opsEmpty{grid-column:1/-1;padding:20px;text-align:center}
+@media(max-width:650px){body.v40owner .v40accountmenu{position:fixed!important;inset:auto 10px calc(76px + env(safe-area-inset-bottom,0px)) 10px!important;width:auto!important;max-width:none;max-height:72dvh;z-index:90;border-radius:21px}.v64opsMetrics{grid-template-columns:repeat(2,minmax(0,1fr))}.v64opsTools{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.v64opsTools label:first-child{grid-column:1/-1}.v64opsGrid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.v64accountmenu,.v64opsCard{animation:none!important}}
 </style></html>
