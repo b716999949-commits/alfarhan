@@ -64,6 +64,18 @@ function v58SelectNav(k,preferred){
 }
 function v58ReturnOrders(){v40Go('orders')}
 function v63Title(k){const title=v40Names[k]||v40Names.home;const item=v56Nav.find(x=>x[0]===k);v40Title.replaceChildren();const icon=e('span','','v63titleIcon');icon.innerHTML=v56Icon(item?.[2]||'layers',23);v40Title.append(icon,e('span',item?.[1]||title))}
+function v64Account(){
+ const opts=v40Account?.querySelector('.v40accountmenu');if(!opts)return;
+ const old=[...opts.children],name=old.find(n=>n.tagName==='STRONG')?.textContent||user.name;
+ const role=old.find(n=>n.tagName==='SMALL')?.textContent||'مدير المتجر';
+ const head=e('div','','v64accountHead'),avatar=e('span','','v64accountAvatar'),info=e('div','','v64accountIdentity');
+ avatar.innerHTML=v56Icon('users',25);info.append(e('small','الحساب الشخصي'),e('strong',name),e('span',role,'v64role'));
+ const close=button('',()=>{v40Account.open=false;v40Account.querySelector('summary').focus()},'v64accountClose');close.type='button';close.textContent='×';close.setAttribute('aria-label','إغلاق قائمة الحساب');head.append(avatar,info,close);
+ const prefs=e('div','','v64accountGroup'),manage=e('div','','v64accountGroup'),session=e('div','','v64accountGroup');prefs.append(e('h3','الإشعارات والتفضيلات'));manage.append(e('h3','إدارة الحساب والمتجر'));session.append(e('h3','الجلسة'));
+ const rules=[[/الصوت/,'bell','تخصيص صوت التنبيهات',prefs],[/إشعارات الهاتف/,'bell','إذن الإشعارات أثناء فتح الإدارة',prefs],[/تحديث/,'layers','تحديث البيانات الحالية',prefs],[/أمان الحساب/,'shield','المصادقة والنسخ الاحتياطي',manage],[/الموظفون/,'users','إدارة صلاحيات فريق العمل',manage],[/فتح المتجر/,'home','عرض واجهة العملاء',manage],[/خروج/,'user','إنهاء الجلسة بأمان',session]];
+ for(const n of old){if(!['BUTTON','A'].includes(n.tagName))continue;const rule=rules.find(r=>r[0].test(n.textContent));const group=rule?.[3]||manage;const row=e('div','','v64accountRow');const icon=e('span','','v64accountIcon');icon.innerHTML=v56Icon(rule?.[1]||'settings',19);const copy=e('div','','v64accountCopy');n.classList.add('v64accountAction');copy.append(n);if(rule)copy.append(e('small',rule[2]));row.append(icon,copy,e('span','‹','v64accountArrow'));group.append(row);if(rule?.[0].source==='خروج')row.classList.add('v64logout');if(n===soundBtn)row.dataset.preference='sound'}
+ opts.replaceChildren(head,prefs,manage,session);opts.setAttribute('aria-label','إعدادات الحساب');
+}
 function v58Wire(){
  document.body.classList.add('v58unified');
  v58View('home');
@@ -77,6 +89,7 @@ function v58Wire(){
  for(const b of document.querySelectorAll('.v40accountmenu button')){
    if(/مركز V22|الإدارة الكاملة|مركز الطلبات V54|مسار الطلبات V38|لوحة الإدارة المبسطة/.test(b.textContent))b.remove();
  }
+ v64Account();
  v58SelectNav('home');
  const brand=document.querySelector('.easy-brand img');if(brand){brand.src=v56Assets.logo;brand.alt='مؤسسة فرحان'}
  const archive=document.querySelector('#panel [data-easy-page="orders"]');if(archive){archive.classList.add('v63archive');const h=archive.querySelector('h2');if(h)h.textContent='أرشيف الطلبات'}
@@ -86,7 +99,7 @@ function v58Wire(){
   if(title&&reload&&close){const header=e('div','','v62financeHeader'),intro=e('div');title.textContent='مركز المدفوعات والفواتير';intro.append(e('small','الإدارة المالية'),title,e('p','متابعة التحصيل والإيصالات والفواتير من مكان واحد'));reload.replaceChildren(document.createRange().createContextualFragment(v56Icon('refresh',17)),document.createTextNode(' تحديث'));header.append(intro,reload);finance.prepend(header);close.hidden=true;}
  }
  document.body.classList.add('v60ready');
- document.body.dataset.adminEdition='V63';
+ document.body.dataset.adminEdition='V64';
 }
 
 function v56Mount(){
