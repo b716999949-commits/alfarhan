@@ -233,6 +233,19 @@ jobs:
                       go(key)
                       expect(page.locator(view)).to_be_visible(timeout=15000)
                       expect(page.locator('.v21-box')).to_have_count(0)
+                      if key=='products':
+                          expect(page.locator('.v66screen[data-easy-page=products]')).to_be_visible()
+                          expect(page.locator('#products .v66productCard').first).to_be_visible()
+                          page.locator('#productSearch').fill('NO_MATCH_V66')
+                          expect(page.locator('#products .v66productCard:visible')).to_have_count(0)
+                          page.locator('#productSearch').fill('')
+                          page.locator('.v66screen[data-easy-page=products] [data-easy-new]').click()
+                          expect(page.locator('#easyEditor')).to_be_visible()
+                          page.locator('#easyClose').click()
+                          expect(page.locator('#easyEditor')).to_be_hidden()
+                      if key=='delivery':
+                          expect(page.locator('.v66deliveryForm')).to_be_visible()
+                          expect(page.locator('#deliveryFee')).to_be_visible()
                       if key=='payments':
                           expect(page.locator('.v62financeHeader h2')).to_have_text('مركز المدفوعات والفواتير')
                           expect(page.locator('.v62financeMetric')).to_have_count(4,timeout=15000)

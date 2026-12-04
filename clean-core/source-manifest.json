@@ -10,8 +10,8 @@
       "sha256": "f25051c488e9ab7c0b87a23c6dd35cead4a8b9f3792313091c6923c8e2614c3c"
     },
     {
-      "file": "admin-module-03-141093cfa1d7.js",
-      "sha256": "141093cfa1d7aea8806f688ddf9f46bfdf97aca81744ca96a255d3652da87135"
+      "file": "admin-module-03-8c4a5050f7d8.js",
+      "sha256": "8c4a5050f7d83acceec6b9af61c7b563f483678c1aedff73ee4e04dfa230701b"
     },
     {
       "file": "admin-module-04-a833e78e2849.js",
@@ -30,8 +30,8 @@
       "sha256": "3c0b45527229f7c29f81c9830ea94a9bd27e8d7544b8e72310abbf1f0692cb4d"
     },
     {
-      "file": "admin-auth-08-30ce27ec8d55.js",
-      "sha256": "524829e70180441cbf3a7c948053c6e20a0c6cd338371ee8b52ce5b09e0c5564"
+      "file": "admin-auth-08-5ab4a441f94a.js",
+      "sha256": "5ab4a441f94a108eb2d6e4ed0cf8adb99a3c80a883b63d4ed7b8a1c2429ac3ca"
     },
     {
       "file": "admin-shell-09-f5b003420818.js",
@@ -50,7 +50,7 @@
       "sha256": "98f53cb0e955c63c14235f798e66ac9be0f1bb074a59ffb461e085ddef3c9701"
     }
   ],
-  "adminSha256": "7a673e06529293fa8dfa162d5a850d1200936b603834374003f960adaf9cf7d3",
-  "serverSha256": "de9698fc36873323bc4fe1e0d551bd8933aa6b435332fdd62c0cb57e5066cfb1",
-  "presentation": "V65 SIMPLE SMART ADMIN"
+  "adminSha256": "649db8add53a9a0a1839a848d6313e3a3c8d8157a12eea7efedc7071e00591ac",
+  "serverSha256": "2a45e67f6463d4dc3e9db58c4acbfd6af28e6a19ca357ffae09820f4feee3a03",
+  "presentation": "V66 UNIFIED CLEAN ADMIN — native login, catalog, archive and delivery"
 }
