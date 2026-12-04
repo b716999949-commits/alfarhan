@@ -6,8 +6,8 @@
       "sha256": "adf49c962c1ffdf8379c84384617f5aa1756ac2ee6777772e2ccfe8abbafad01"
     },
     {
-      "file": "admin-module-02-f25051c488e9.js",
-      "sha256": "f25051c488e9ab7c0b87a23c6dd35cead4a8b9f3792313091c6923c8e2614c3c"
+      "file": "admin-module-02-896b72e1d273.js",
+      "sha256": "896b72e1d273140da3e6f38e473924821ace1528dfcc7d2448e2ec34ac9b0830"
     },
     {
       "file": "admin-module-03-8c4a5050f7d8.js",
@@ -26,12 +26,12 @@
       "sha256": "4c105932d85708ed15ae841a37469476134af147cc6ae5f74bae733d09fbdbf3"
     },
     {
-      "file": "admin-finance-07-3c0b45527229.js",
-      "sha256": "3c0b45527229f7c29f81c9830ea94a9bd27e8d7544b8e72310abbf1f0692cb4d"
+      "file": "admin-finance-07-77008c7cc558.js",
+      "sha256": "77008c7cc55882f7788f255da4592b2d5f4a9fc22b1b53ff45a19bb13f57345f"
     },
     {
-      "file": "admin-auth-08-5ab4a441f94a.js",
-      "sha256": "5ab4a441f94a108eb2d6e4ed0cf8adb99a3c80a883b63d4ed7b8a1c2429ac3ca"
+      "file": "admin-auth-08-8299f6d658d2.js",
+      "sha256": "8299f6d658d25ea9480f7f8d2473b61439f39dc5079b5e0ee3a0140f3ffe3ca6"
     },
     {
       "file": "admin-shell-09-f5b003420818.js",
@@ -50,7 +50,7 @@
       "sha256": "98f53cb0e955c63c14235f798e66ac9be0f1bb074a59ffb461e085ddef3c9701"
     }
   ],
-  "adminSha256": "649db8add53a9a0a1839a848d6313e3a3c8d8157a12eea7efedc7071e00591ac",
-  "serverSha256": "2a45e67f6463d4dc3e9db58c4acbfd6af28e6a19ca357ffae09820f4feee3a03",
-  "presentation": "V66 UNIFIED CLEAN ADMIN — native login, catalog, archive and delivery"
+  "adminSha256": "06844961cb2422a9422ee39c3e9674b2c185b98805beefa6b7bc4580421e1f6b",
+  "serverSha256": "54a4f2750634be0fb26d81aa53b0c372e6c916ab361d928bc552a2ac8a07363d",
+  "presentation": "V66 UNIFIED CLEAN ADMIN — native login, catalog, archive, delivery, categories, customers, staff, reports, audit"
 }

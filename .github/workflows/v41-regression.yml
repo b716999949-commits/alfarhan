@@ -246,6 +246,21 @@ jobs:
                       if key=='delivery':
                           expect(page.locator('.v66deliveryForm')).to_be_visible()
                           expect(page.locator('#deliveryFee')).to_be_visible()
+                      if key=='categories':
+                          expect(page.locator('#v28categoryPanel .v66categoryCard').first).to_be_visible()
+                          expect(page.locator('#v28categoryPanel .v28row')).to_have_count(0)
+                          expect(page.get_by_label('اسم القسم الجديد')).to_be_visible()
+                      if key=='customers':
+                          expect(page.locator('.v66screen .v66filters').last).to_be_visible()
+                          expect(page.locator('.v21-person')).to_have_count(0)
+                      if key=='staff':
+                          expect(page.locator('.v66staffScreen')).to_be_visible()
+                          expect(page.get_by_role('button',name='حفظ الموظف',exact=True)).to_be_visible()
+                      if key=='reports':
+                          expect(page.locator('.v66reportsScreen')).to_be_visible()
+                      if key=='audit':
+                          expect(page.locator('.v66auditScreen')).to_be_visible()
+                          expect(page.get_by_label('بحث سجل النشاط')).to_be_visible()
                       if key=='payments':
                           expect(page.locator('.v62financeHeader h2')).to_have_text('مركز المدفوعات والفواتير')
                           expect(page.locator('.v62financeMetric')).to_have_count(4,timeout=15000)
