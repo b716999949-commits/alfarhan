@@ -26,31 +26,31 @@
       "sha256": "4c105932d85708ed15ae841a37469476134af147cc6ae5f74bae733d09fbdbf3"
     },
     {
-      "file": "admin-finance-07-77008c7cc558.js",
-      "sha256": "77008c7cc55882f7788f255da4592b2d5f4a9fc22b1b53ff45a19bb13f57345f"
+      "file": "admin-finance-07-a2b5d8fd933e.js",
+      "sha256": "a2b5d8fd933e7947f2c5829ad50809d412ac6eadeb4ef85fd666f426f341f2ba"
     },
     {
       "file": "admin-auth-08-8299f6d658d2.js",
       "sha256": "8299f6d658d25ea9480f7f8d2473b61439f39dc5079b5e0ee3a0140f3ffe3ca6"
     },
     {
-      "file": "admin-shell-09-f5b003420818.js",
-      "sha256": "f5b003420818f6c4b2522944a2f6b68feb80c5aeaabfec0ea2e47ae5a46b46b5"
+      "file": "admin-shell-09-2a89c24d80c5.js",
+      "sha256": "2a89c24d80c5d0d93e82c2a9dad90c138aa0956262e4e2a4139c5831c11cff91"
     },
     {
-      "file": "admin-module-10-eda37dc5c6d1.js",
-      "sha256": "eda37dc5c6d1c43e6697109e6e994ff96ec517a91da8acdf7ed614935dcdfd92"
+      "file": "admin-module-10-a4e43f410de5.js",
+      "sha256": "a4e43f410de537a21921d80326a2b05a726047c90b0b50350a01dfa1b45f03a5"
     },
     {
-      "file": "admin-module-11-4e690cb7a857.js",
-      "sha256": "4e690cb7a85780602e4ab817e3d018c52971fc38b0d75da2df67e3930d7632ca"
+      "file": "admin-module-11-c44bafd1550a.js",
+      "sha256": "c44bafd1550ab964c1925ae51ea033101d239a66dc89282ee9e5e8d15f216244"
     },
     {
       "file": "admin-order-actions-12-98f53cb0e955.js",
       "sha256": "98f53cb0e955c63c14235f798e66ac9be0f1bb074a59ffb461e085ddef3c9701"
     }
   ],
-  "adminSha256": "06844961cb2422a9422ee39c3e9674b2c185b98805beefa6b7bc4580421e1f6b",
-  "serverSha256": "54a4f2750634be0fb26d81aa53b0c372e6c916ab361d928bc552a2ac8a07363d",
-  "presentation": "V66 UNIFIED CLEAN ADMIN — native login, catalog, archive, delivery, categories, customers, staff, reports, audit"
+  "adminSha256": "2956997e2b018ff1ed37d24df168f75134b1782c8bc90d1a52ddff5f652cd795",
+  "serverSha256": "f2187fd18395942f9d1c8efab8c082c73bfe6ab1908737b81c278898ca0f66ae",
+  "presentation": "V66 UNIFIED CLEAN ADMIN — native admin screens, finance, alerts, security, appearance and services"
 }
