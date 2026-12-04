@@ -133,7 +133,7 @@ jobs:
                   assert status==200
                   page.reload()
                   expect(page.locator('body')).to_have_class(__import__('re').compile(r'v40owner'),timeout=20000)
-                  expect(page.locator('body')).to_have_attribute('data-admin-edition','V64')
+                  expect(page.locator('body')).to_have_attribute('data-admin-edition','V66')
                   expect(page.locator('.v54trigger,.v54dialog')).to_have_count(0)
                   expect(page.locator('.v23shell')).to_have_count(1)
                   expect(page.locator('#v40workspace')).to_have_count(0)
@@ -233,6 +233,44 @@ jobs:
                       go(key)
                       expect(page.locator(view)).to_be_visible(timeout=15000)
                       expect(page.locator('.v21-box')).to_have_count(0)
+                      if key=='products':
+                          expect(page.locator('.v66screen[data-easy-page=products]')).to_be_visible()
+                          expect(page.locator('#products .v66productCard').first).to_be_visible()
+                          page.locator('#productSearch').fill('NO_MATCH_V66')
+                          expect(page.locator('#products .v66productCard:visible')).to_have_count(0)
+                          page.locator('#productSearch').fill('')
+                          page.locator('.v66screen[data-easy-page=products] [data-easy-new]').click()
+                          expect(page.locator('#easyEditor')).to_be_visible()
+                          page.locator('#easyClose').click()
+                          expect(page.locator('#easyEditor')).to_be_hidden()
+                      if key=='delivery':
+                          expect(page.locator('.v66deliveryForm')).to_be_visible()
+                          expect(page.locator('#deliveryFee')).to_be_visible()
+                      if key=='categories':
+                          expect(page.locator('#v28categoryPanel .v66categoryCard').first).to_be_visible()
+                          expect(page.locator('#v28categoryPanel .v28row')).to_have_count(0)
+                          expect(page.get_by_label('اسم القسم الجديد')).to_be_visible()
+                      if key=='customers':
+                          expect(page.locator('.v66screen .v66filters').last).to_be_visible()
+                          expect(page.locator('.v21-person')).to_have_count(0)
+                      if key=='staff':
+                          expect(page.locator('.v66staffScreen')).to_be_visible()
+                          expect(page.get_by_role('button',name='حفظ الموظف',exact=True)).to_be_visible()
+                      if key=='reports':
+                          expect(page.locator('.v66reportsScreen')).to_be_visible()
+                      if key=='audit':
+                          expect(page.locator('.v66auditScreen')).to_be_visible()
+                          expect(page.get_by_label('بحث سجل النشاط')).to_be_visible()
+                      if key=='alerts':
+                          expect(page.locator('#v66AlertFilter')).to_be_visible()
+                          page.locator('#v66AlertFilter').select_option('unread')
+                          page.locator('#v66AlertFilter').select_option('all')
+                      if key=='settings':
+                          expect(page.locator('.v66settingCard').first).to_be_visible()
+                      if key=='appearance':
+                          expect(page.locator('#v24appearance.v66screen')).to_be_visible()
+                      if key=='services':
+                          expect(page.locator('.v66servicesScreen')).to_be_visible(timeout=15000)
                       if key=='payments':
                           expect(page.locator('.v62financeHeader h2')).to_have_text('مركز المدفوعات والفواتير')
                           expect(page.locator('.v62financeMetric')).to_have_count(4,timeout=15000)
@@ -288,6 +326,7 @@ jobs:
                           expect(card).to_be_visible()
                       if key=='bank':
                           expect(page.locator('#pay20settings').get_by_role('button',name='حفظ طرق الدفع')).to_be_visible(timeout=15000)
+                          expect(page.locator('.v66bankScreen')).to_be_visible()
 
                       for other in ['#v30overview','#panel','#pay20panel','#v22Operations','.v23tray','#v40settings','#v28categoryPanel','#v24appearance','.v56orderhost','#v40workspace']:
                           if other!=view: expect(page.locator(other)).to_be_hidden()

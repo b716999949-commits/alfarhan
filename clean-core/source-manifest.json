@@ -6,12 +6,12 @@
       "sha256": "adf49c962c1ffdf8379c84384617f5aa1756ac2ee6777772e2ccfe8abbafad01"
     },
     {
-      "file": "admin-module-02-f25051c488e9.js",
-      "sha256": "f25051c488e9ab7c0b87a23c6dd35cead4a8b9f3792313091c6923c8e2614c3c"
+      "file": "admin-module-02-896b72e1d273.js",
+      "sha256": "896b72e1d273140da3e6f38e473924821ace1528dfcc7d2448e2ec34ac9b0830"
     },
     {
-      "file": "admin-module-03-141093cfa1d7.js",
-      "sha256": "141093cfa1d7aea8806f688ddf9f46bfdf97aca81744ca96a255d3652da87135"
+      "file": "admin-module-03-8c4a5050f7d8.js",
+      "sha256": "8c4a5050f7d83acceec6b9af61c7b563f483678c1aedff73ee4e04dfa230701b"
     },
     {
       "file": "admin-module-04-a833e78e2849.js",
@@ -26,31 +26,31 @@
       "sha256": "4c105932d85708ed15ae841a37469476134af147cc6ae5f74bae733d09fbdbf3"
     },
     {
-      "file": "admin-finance-07-3c0b45527229.js",
-      "sha256": "3c0b45527229f7c29f81c9830ea94a9bd27e8d7544b8e72310abbf1f0692cb4d"
+      "file": "admin-finance-07-a2b5d8fd933e.js",
+      "sha256": "a2b5d8fd933e7947f2c5829ad50809d412ac6eadeb4ef85fd666f426f341f2ba"
     },
     {
-      "file": "admin-auth-08-30ce27ec8d55.js",
-      "sha256": "524829e70180441cbf3a7c948053c6e20a0c6cd338371ee8b52ce5b09e0c5564"
+      "file": "admin-auth-08-8299f6d658d2.js",
+      "sha256": "8299f6d658d25ea9480f7f8d2473b61439f39dc5079b5e0ee3a0140f3ffe3ca6"
     },
     {
-      "file": "admin-shell-09-f5b003420818.js",
-      "sha256": "f5b003420818f6c4b2522944a2f6b68feb80c5aeaabfec0ea2e47ae5a46b46b5"
+      "file": "admin-shell-09-2a89c24d80c5.js",
+      "sha256": "2a89c24d80c5d0d93e82c2a9dad90c138aa0956262e4e2a4139c5831c11cff91"
     },
     {
-      "file": "admin-module-10-eda37dc5c6d1.js",
-      "sha256": "eda37dc5c6d1c43e6697109e6e994ff96ec517a91da8acdf7ed614935dcdfd92"
+      "file": "admin-module-10-a4e43f410de5.js",
+      "sha256": "a4e43f410de537a21921d80326a2b05a726047c90b0b50350a01dfa1b45f03a5"
     },
     {
-      "file": "admin-module-11-4e690cb7a857.js",
-      "sha256": "4e690cb7a85780602e4ab817e3d018c52971fc38b0d75da2df67e3930d7632ca"
+      "file": "admin-module-11-c44bafd1550a.js",
+      "sha256": "c44bafd1550ab964c1925ae51ea033101d239a66dc89282ee9e5e8d15f216244"
     },
     {
       "file": "admin-order-actions-12-98f53cb0e955.js",
       "sha256": "98f53cb0e955c63c14235f798e66ac9be0f1bb074a59ffb461e085ddef3c9701"
     }
   ],
-  "adminSha256": "7a673e06529293fa8dfa162d5a850d1200936b603834374003f960adaf9cf7d3",
-  "serverSha256": "de9698fc36873323bc4fe1e0d551bd8933aa6b435332fdd62c0cb57e5066cfb1",
-  "presentation": "V65 SIMPLE SMART ADMIN"
+  "adminSha256": "2956997e2b018ff1ed37d24df168f75134b1782c8bc90d1a52ddff5f652cd795",
+  "serverSha256": "f2187fd18395942f9d1c8efab8c082c73bfe6ab1908737b81c278898ca0f66ae",
+  "presentation": "V66 UNIFIED CLEAN ADMIN — native admin screens, finance, alerts, security, appearance and services"
 }
